@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import PromoBanner from "@/components/PromoBanner";
 import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
 import ServiceHero from "@/components/service/ServiceHero";
@@ -32,6 +33,7 @@ export default function LAHollywoodTourPage() {
           offer: { price: SITE_PRICING.fullDayTour.adult, description: "Per adult; children $" + SITE_PRICING.fullDayTour.child + "." },
         })}
       />
+      <PromoBanner />
       <Header />
       <main>
         <ServiceHero

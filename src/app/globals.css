@@ -44,9 +44,19 @@
 html {
   scroll-behavior: smooth;
   /* Offset for fixed header when jumping to in-page anchors */
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: calc(5.5rem + var(--promo-h, 0px));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Height of the promo bar. Only set on pages that render <PromoBanner />. */
+html:has([data-promo-banner]) {
+  --promo-h: 3.25rem;
+}
+@media (min-width: 1024px) {
+  html:has([data-promo-banner]) {
+    --promo-h: 2.75rem;
+  }
 }
 
 body {

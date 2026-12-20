@@ -7,6 +7,8 @@ import { stagger, fadeUp, slideLeft, slideRight, viewport } from "@/lib/motionVa
 import { SITE_IMAGES } from "@/lib/siteImages";
 import { SITE_PRICING, formatAdultChildPrice } from "@/lib/sitePricing";
 import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { SITE_PROMO } from "@/lib/sitePromo";
+import PromoCodeButton from "@/components/PromoCodeButton";
 
 const stops = [
   {
@@ -150,6 +152,14 @@ export default function LAHollywoodContent() {
                     <span className="text-base font-sans font-normal text-muted">per person</span>
                   </p>
                   <p className="font-sans text-xs text-muted mt-1">Taxes may apply · confirm availability when you book</p>
+                  {SITE_PROMO.enabled && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/50 bg-gold/15 px-4 py-3">
+                      <p className="font-sans text-sm text-ink">
+                        <strong>Save {SITE_PROMO.percentOff}%</strong> with this code at checkout
+                      </p>
+                      <PromoCodeButton code={SITE_PROMO.code} />
+                    </div>
+                  )}
                   <Link
                     href={PEEK_BOOKING_URL}
                     target="_blank"
