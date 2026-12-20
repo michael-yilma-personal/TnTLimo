@@ -7,7 +7,7 @@ export const GROUP_OVER_12_CALL_TEXT =
 
 export const SITE_PRICING = {
   /** Full-day Best of LA & Hollywood tour — per person */
-  fullDayTour: { adult: 89, child: 79 },
+  fullDayTour: { adult: 96, child: 89 },
   /** Universal Studios roundtrip — transportation only, total per group (not per person) */
   universalRoundTripTransport: [
     { guests: "1–4", price: 260 },
