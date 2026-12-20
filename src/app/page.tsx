@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import PromoBanner from "@/components/PromoBanner";
 import Hero from "@/components/Hero";
 import QuickServiceSplit from "@/components/QuickServiceSplit";
 import TrustStrip from "@/components/TrustStrip";
@@ -24,6 +25,7 @@ export default function HomePage() {
   return (
     <>
       <ScrollProgress />
+      <PromoBanner />
       <Header />
       <main>
         {/* 1. Hero — Anaheim's Premier Tours & Transportation */}
