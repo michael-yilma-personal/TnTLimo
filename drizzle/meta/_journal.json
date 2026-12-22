@@ -22,6 +22,13 @@
       "when": 1778546162472,
       "tag": "0002_abandoned_surge",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797950525602,
+      "tag": "0003_tour_checkout",
+      "breakpoints": true
     }
   ]
 }

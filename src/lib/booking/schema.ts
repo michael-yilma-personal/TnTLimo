@@ -1,4 +1,15 @@
-import { pgTable, text, timestamp, integer, jsonb, uuid, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  integer,
+  jsonb,
+  uuid,
+  index,
+  date,
+  boolean,
+  unique,
+} from "drizzle-orm/pg-core";
 
 /**
  * Booking status lifecycle:
@@ -14,6 +25,9 @@ export type BookingStatus =
   | "cancelled"
   | "refund_failed"
   | "payment_failed";
+
+/** How a booking got into the system. */
+export type BookingSource = "site" | "phone" | "peek-import";
 
 export const bookings = pgTable(
   "bookings",
@@ -75,6 +89,37 @@ export const bookings = pgTable(
     /** Last email error message, if any — surfaced in the admin dashboard. */
     confirmationEmailLastError: text("confirmation_email_last_error"),
 
+    /* ── Tour checkout (all nullable / defaulted) ─────────────────────────
+     * Set only for bookings made through our own tour checkout. Transportation
+     * rows leave every one of these NULL (or at its default), so nothing that
+     * reads transportation bookings has to know they exist.
+     * ──────────────────────────────────────────────────────────────────── */
+
+    /** Tour product code from config/tours.json. NULL for transportation rows. */
+    productCode: text("product_code"),
+    /** Departure day in the tenant's timezone, "YYYY-MM-DD". */
+    departureDate: date("departure_date", { mode: "string" }),
+    /** Departure start time in the tenant's timezone, "HH:MM" (24h). */
+    departureTime: text("departure_time"),
+    /** Seats this booking takes (infants included). */
+    guestCount: integer("guest_count"),
+    /** Per-ticket products: e.g. {"adult":2,"child":1,"infant":0}. */
+    ticketCounts: jsonb("ticket_counts").$type<Record<string, number>>(),
+    /** Per-group products: the price tier id, e.g. "5-8". */
+    groupTier: text("group_tier"),
+    promoCode: text("promo_code"),
+    discountCents: integer("discount_cents").default(0),
+    /** Where the booking came from. */
+    source: text("source").$type<BookingSource>().default("site"),
+    /**
+     * When an unpaid (`pending`) booking stops holding its seats. A pending row
+     * past this time no longer counts toward capacity.
+     */
+    holdExpiresAt: timestamp("hold_expires_at", { withTimezone: true }),
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    reviewRequestSentAt: timestamp("review_request_sent_at", { withTimezone: true }),
+
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -83,8 +128,61 @@ export const bookings = pgTable(
     index("bookings_email_idx").on(table.customerEmail),
     index("bookings_status_idx").on(table.status),
     index("bookings_pickup_idx").on(table.pickupAt),
+    index("bookings_product_departure_idx").on(table.productCode, table.departureDate),
   ]
 );
 
+/**
+ * Per-departure changes made by the operator: close a date (or one start
+ * time), or change how many seats a departure has.
+ *
+ * `time` NULL means "the whole day" for that product. The unique constraint
+ * treats NULLs as equal, so there is at most one whole-day row and one row per
+ * start time.
+ */
+export const departureOverrides = pgTable(
+  "departure_overrides",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: text("tenant_id").notNull().default("tnt"),
+    productCode: text("product_code").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    /** "HH:MM", or NULL for the whole day. */
+    time: text("time"),
+    closed: boolean("closed").notNull().default(false),
+    /** Seats for this departure. NULL = use the product's configured capacity. */
+    capacity: integer("capacity"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("departure_overrides_slot_unique")
+      .on(table.tenantId, table.productCode, table.date, table.time)
+      .nullsNotDistinct(),
+    index("departure_overrides_date_idx").on(table.date),
+  ]
+);
+
+/** Promo codes accepted by tour checkout. `code` is stored uppercase. */
+export const promoCodes = pgTable("promo_codes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tenantId: text("tenant_id").notNull().default("tnt"),
+  code: text("code").notNull().unique(),
+  percentOff: integer("percent_off").notNull(),
+  /** Product codes the promo applies to. */
+  productCodes: text("product_codes").array().notNull(),
+  active: boolean("active").notNull().default(true),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  /** NULL = unlimited. */
+  maxRedemptions: integer("max_redemptions"),
+  timesRedeemed: integer("times_redeemed").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Booking = typeof bookings.$inferSelect;
 export type NewBooking = typeof bookings.$inferInsert;
+export type DepartureOverride = typeof departureOverrides.$inferSelect;
+export type PromoCode = typeof promoCodes.$inferSelect;

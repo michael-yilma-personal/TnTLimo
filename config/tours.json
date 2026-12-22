@@ -1,0 +1,111 @@
+{
+  "holdMinutes": 30,
+  "bookingWindowMonths": 3,
+  "reviewUrl": "https://r3.direct/rv33mm",
+  "customQuotePath": "/#contact",
+  "pickupArea": {
+    "label": "Anaheim, Buena Park or Fullerton",
+    "center": { "lat": 33.8497, "lng": -117.9557 },
+    "radiusMiles": 8
+  },
+  "blackoutDates": [],
+  "resources": [{ "id": "sprinter", "units": 1, "seats": 14 }],
+  "products": [
+    {
+      "code": "best-of-la",
+      "name": "Best of LA Tour",
+      "sitePath": "/los-angeles-hollywood-tour-from-anaheim",
+      "summary": "Shared full-day guided tour: Hollywood, Beverly Hills, Griffith Observatory, Santa Monica and more.",
+      "priceFromText": "From $89 per person",
+      "pricing": {
+        "mode": "per-ticket",
+        "requiredTicket": "adult",
+        "tickets": [
+          { "id": "adult", "label": "Adult", "note": "Age 13+", "priceCents": 9600 },
+          { "id": "child", "label": "Child", "note": "Age 2–12", "priceCents": 8900 },
+          { "id": "infant", "label": "Infant", "note": "Under 2, free (needs a seat)", "priceCents": 0 }
+        ]
+      },
+      "times": [{ "start": "08:00", "end": "18:00" }],
+      "capacity": 24,
+      "exclusive": false,
+      "resource": null,
+      "maxGuestsPerBooking": 24,
+      "askDropoff": false,
+      "pickupLabel": "Pickup hotel",
+      "pickupWindowText": "Hotel pickup between 7:45 and 8:00 AM. We'll text you the exact time the evening before.",
+      "returnInfoText": "Back in Anaheim around 5:30–6:00 PM.",
+      "whatToKnow": [
+        "Wear comfortable walking shoes and bring a light jacket.",
+        "Lunch is not included; there is a lunch stop with several choices.",
+        "Bring your phone or camera, and keep it switched on the evening before for your pickup text."
+      ],
+      "blackoutDates": []
+    },
+    {
+      "code": "private-tour",
+      "name": "Private Los Angeles Tour",
+      "sitePath": "/private-los-angeles-tour",
+      "summary": "Your own vehicle and guide for six hours. One price for your whole group.",
+      "priceFromText": "From $590 per group",
+      "pricing": {
+        "mode": "per-group",
+        "tiers": [
+          { "id": "1-4", "minGuests": 1, "maxGuests": 4, "priceCents": 59000 },
+          { "id": "5-8", "minGuests": 5, "maxGuests": 8, "priceCents": 69000 },
+          { "id": "9-10", "minGuests": 9, "maxGuests": 10, "priceCents": 79000 },
+          { "id": "11-12", "minGuests": 11, "maxGuests": 12, "priceCents": 89000 }
+        ]
+      },
+      "times": [
+        { "start": "08:00", "end": "14:00" },
+        { "start": "09:00", "end": "15:00" },
+        { "start": "10:00", "end": "16:00" }
+      ],
+      "capacity": 14,
+      "exclusive": true,
+      "resource": "sprinter",
+      "maxGuestsPerBooking": 12,
+      "askDropoff": true,
+      "pickupLabel": "Pickup location",
+      "pickupWindowText": "Your guide meets you at your pickup location at your chosen start time. The tour runs six hours.",
+      "returnInfoText": "We can drop you at a different location afterwards, including a local airport.",
+      "whatToKnow": [
+        "Wear comfortable walking shoes and bring a light jacket.",
+        "Tell us in the notes which sights matter most and we will plan the day around them."
+      ],
+      "blackoutDates": []
+    },
+    {
+      "code": "universal-transport",
+      "name": "Universal Studios Transportation from Anaheim",
+      "sitePath": "/universal-studios-transportation-anaheim",
+      "summary": "Roundtrip ride from your Anaheim-area hotel to Universal Studios Hollywood. One price per group.",
+      "priceFromText": "From $260 per group",
+      "pricing": {
+        "mode": "per-group",
+        "tiers": [
+          { "id": "1-4", "minGuests": 1, "maxGuests": 4, "priceCents": 26000 },
+          { "id": "5-6", "minGuests": 5, "maxGuests": 6, "priceCents": 36000 },
+          { "id": "7-8", "minGuests": 7, "maxGuests": 8, "priceCents": 46000 },
+          { "id": "9-10", "minGuests": 9, "maxGuests": 10, "priceCents": 56000 },
+          { "id": "11-12", "minGuests": 11, "maxGuests": 12, "priceCents": 66000 }
+        ]
+      },
+      "times": [{ "start": "08:15", "end": "19:00" }],
+      "capacity": 14,
+      "exclusive": false,
+      "resource": "sprinter",
+      "maxGuestsPerBooking": 12,
+      "askDropoff": true,
+      "pickupLabel": "Pickup location",
+      "pickupWindowText": "Hotel pickup at 8:15 AM.",
+      "returnInfoText": "Return pickup from Universal Studios is typically between 6:00 and 7:00 PM.",
+      "whatToKnow": [
+        "Park tickets are not included. This is transportation only.",
+        "Your driver will confirm the return pickup time and meeting point on the way there."
+      ],
+      "blackoutDates": []
+    }
+  ]
+}
