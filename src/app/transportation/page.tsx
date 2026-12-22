@@ -10,6 +10,7 @@ import { TRANSPORTATION_SERVICES, TRANSPORTATION_OVERVIEW_CARDS } from "@/lib/tr
 import FamilyCarSeats from "@/components/FamilyCarSeats";
 import JsonLd from "@/components/seo/JsonLd";
 import { serviceJsonLd } from "@/lib/seo/jsonLd";
+import { IS_SITE_TOUR_CHECKOUT } from "@/lib/siteBooking";
 
 export const metadata: Metadata = {
   title: "Anaheim Transportation Services | Airport, Disneyland & Charter | TNT Tours",
@@ -270,7 +271,7 @@ export default function TransportationPage() {
                 </div>
                 <h2 className="font-display text-3xl md:text-4xl font-semibold text-white">Ready to book your ride?</h2>
                 <p className="mt-5 text-sm text-white/70 leading-relaxed max-w-lg">
-                  Start a transportation booking wizard focused only on transfers and charters. This experience is separate from Peek tour checkout and built to grow into full payment and reservation support.
+                  Start a transportation booking wizard focused only on transfers and charters. This experience is separate from {IS_SITE_TOUR_CHECKOUT ? "our" : "Peek"} tour checkout and built to grow into full payment and reservation support.
                 </p>
               </div>
               <div className="flex items-center justify-center lg:justify-end">

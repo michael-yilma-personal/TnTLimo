@@ -7,9 +7,15 @@ interface Props {
   bookingId: string;
   /** UI label — different copy when retrying a failure vs sending a duplicate. */
   variant?: "retry" | "resend";
+  /** "lg" renders a full-size button for the phone-first tour manifest. */
+  size?: "sm" | "lg";
 }
 
-export default function AdminResendEmailButton({ bookingId, variant = "retry" }: Props) {
+export default function AdminResendEmailButton({
+  bookingId,
+  variant = "retry",
+  size = "sm",
+}: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
@@ -54,7 +60,11 @@ export default function AdminResendEmailButton({ bookingId, variant = "retry" }:
       type="button"
       onClick={send}
       disabled={status === "loading"}
-      className={`text-xs font-semibold underline disabled:opacity-50 cursor-pointer ${toneClass}`}
+      className={
+        size === "lg"
+          ? "inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-500 disabled:opacity-50 cursor-pointer"
+          : `text-xs font-semibold underline disabled:opacity-50 cursor-pointer ${toneClass}`
+      }
     >
       {label}
     </button>

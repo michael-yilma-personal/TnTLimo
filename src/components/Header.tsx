@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { tourBookingLinkProps, tourProductForPath } from "@/lib/siteBooking";
 import { SITE_CONTACT } from "@/lib/siteContact";
 
 type SubLink = { label: string; href: string; description?: string };
@@ -96,19 +96,27 @@ export default function Header({ solid = false }: HeaderProps) {
 
   /**
    * The header's primary button follows the product the visitor is actually
-   * looking at. Tours check out on Peek; transportation checks out on the
-   * on-site wizard. Sending tour traffic to the transportation form drops a
-   * tour shopper into a form that cannot sell them a tour, so anything outside
-   * /transportation goes to Peek — matching the hero, the in-page CTAs and the
-   * mobile sticky bar, which already link there.
+   * looking at. Tours check out through tour checkout (Peek, or our own
+   * /tours/book — see `NEXT_PUBLIC_TOUR_CHECKOUT` in siteBooking.ts);
+   * transportation checks out on the on-site wizard. Sending tour traffic to
+   * the transportation form drops a tour shopper into a form that cannot sell
+   * them a tour, so anything outside /transportation goes to tour checkout —
+   * matching the hero, the in-page CTAs and the mobile sticky bar.
+   *
+   * With our own checkout, a product page's button books that product and
+   * every other page opens the three-tour picker.
    */
   const pathname = usePathname();
+  const tourBook = useMemo(
+    () => tourBookingLinkProps(tourProductForPath(pathname)),
+    [pathname]
+  );
   const headerCta = useMemo(() => {
     const isTransportation = (pathname ?? "/").startsWith("/transportation");
     return isTransportation
       ? { href: "/transportation/book", label: "Book Now", external: false }
-      : { href: PEEK_BOOKING_URL, label: "Book a Tour", external: true };
-  }, [pathname]);
+      : { href: tourBook.href, label: "Book a Tour", external: tourBook.external };
+  }, [pathname, tourBook]);
   const dropdownTimer = useRef<number | null>(null);
 
   // When `solid` is true the header always behaves as if scrolled.
@@ -525,9 +533,9 @@ export default function Header({ solid = false }: HeaderProps) {
                   Book Transportation
                 </Link>
                 <Link
-                  href={PEEK_BOOKING_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={tourBook.href}
+                  target={tourBook.target}
+                  rel={tourBook.rel}
                   className="block w-full text-center px-6 py-3.5 border border-ink text-ink font-semibold rounded-full transition-colors duration-200 hover:bg-ink hover:text-white cursor-pointer"
                   onClick={() => setMenuOpen(false)}
                 >

@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { tourBookingHref, type TourProductCode } from "@/lib/siteBooking";
 
 type TrustBadge = { label: string; icon?: React.ReactNode };
 
@@ -11,6 +11,13 @@ type ServiceHeroProps = {
   headline: string;
   subheadline: string;
   primaryCTA?: string;
+  /**
+   * The tour this page sells. The primary button books it through tour
+   * checkout (Peek or our own, per `NEXT_PUBLIC_TOUR_CHECKOUT`). Ignored when
+   * `primaryHref` is given.
+   */
+  product?: TourProductCode;
+  /** Explicit link for the primary button. Overrides `product`. */
   primaryHref?: string;
   secondaryCTA?: string;
   secondaryHref?: string;
@@ -31,7 +38,8 @@ export default function ServiceHero({
   headline,
   subheadline,
   primaryCTA = "Book Now",
-  primaryHref = PEEK_BOOKING_URL,
+  product,
+  primaryHref: primaryHrefProp,
   secondaryCTA = "Ask a Question",
   secondaryHref = "/#contact",
   trustBadges,
@@ -41,6 +49,8 @@ export default function ServiceHero({
 }: ServiceHeroProps) {
   const rm = useReducedMotion();
   const dur = rm ? 0 : 0.7;
+  // No product and no explicit link → the generic tour checkout entry point.
+  const primaryHref = primaryHrefProp ?? tourBookingHref(product);
 
   return (
     <section

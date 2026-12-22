@@ -5,11 +5,13 @@ import Link from "next/link";
 import { stagger, fadeUp, viewport } from "@/lib/motionVariants";
 import { SITE_IMAGES } from "@/lib/siteImages";
 import { SITE_PRICING, formatAdultChildPrice } from "@/lib/sitePricing";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { TOUR_PRODUCTS, tourBookingLinkProps } from "@/lib/siteBooking";
 
 const services = [
   {
     id: "best-of-la",
+    // Each card books its own tour (Peek, or /tours/book?product=… on our own checkout).
+    book: tourBookingLinkProps(TOUR_PRODUCTS.bestOfLa),
     title: "Full-Day LA & Hollywood Tour",
     subtitle: "Departing from Anaheim",
     badge: "Most Popular",
@@ -37,6 +39,7 @@ const services = [
   },
   {
     id: "private-la",
+    book: tourBookingLinkProps(TOUR_PRODUCTS.privateTour),
     title: "Private LA & Hollywood Tour",
     subtitle: "From LA or Orange County",
     badge: "Fully Private",
@@ -61,6 +64,7 @@ const services = [
   },
   {
     id: "universal-transport",
+    book: tourBookingLinkProps(TOUR_PRODUCTS.universal),
     title: "Universal Studios Transportation",
     subtitle: "Roundtrip from Anaheim",
     badge: "Roundtrip",
@@ -227,9 +231,9 @@ export default function Services() {
 
                 <div className="mt-auto flex gap-3">
                   <Link
-                    href={PEEK_BOOKING_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={svc.book.href}
+                    target={svc.book.target}
+                    rel={svc.book.rel}
                     className="group/cta flex-1 inline-flex items-center justify-center gap-1.5 px-5 py-3 bg-ink text-white font-sans text-sm font-semibold rounded-full transition-colors duration-200 hover:bg-charcoal active:scale-[0.97] cursor-pointer focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2"
                   >
                     {svc.cta}

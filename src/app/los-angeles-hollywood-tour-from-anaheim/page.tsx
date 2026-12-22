@@ -37,6 +37,7 @@ export default function LAHollywoodTourPage() {
       <Header />
       <main>
         <ServiceHero
+          product="best-of-la"
           eyebrow="Full-Day Guided Tour · Departing from Anaheim"
           headline="Los Angeles & Hollywood Tour from Anaheim"
           subheadline="Experience the best of Los Angeles in one unforgettable day. Hotel pickup from Anaheim included. Expert local guide, comfortable vehicle, and iconic stops — Hollywood, Beverly Hills, Griffith Observatory, and more."
@@ -122,6 +123,7 @@ export default function LAHollywoodTourPage() {
           ]}
         />
         <ServiceCTA
+          product="best-of-la"
           headline="Ready to See Los Angeles?"
           subtext="Check what's available for your dates and we'll take care of everything — pickup, guidance, and an unforgettable day in LA."
         />

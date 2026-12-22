@@ -6,9 +6,11 @@ import Link from "next/link";
 import { stagger, fadeUp, slideLeft, slideRight, viewport } from "@/lib/motionVariants";
 import { SITE_IMAGES } from "@/lib/siteImages";
 import { SITE_PRICING, formatAdultChildPrice } from "@/lib/sitePricing";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { IS_SITE_TOUR_CHECKOUT, TOUR_PRODUCTS, tourBookingLinkProps } from "@/lib/siteBooking";
 import { SITE_PROMO } from "@/lib/sitePromo";
 import PromoCodeButton from "@/components/PromoCodeButton";
+
+const book = tourBookingLinkProps(TOUR_PRODUCTS.bestOfLa);
 
 const stops = [
   {
@@ -155,15 +157,18 @@ export default function LAHollywoodContent() {
                   {SITE_PROMO.enabled && (
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/50 bg-gold/15 px-4 py-3">
                       <p className="font-sans text-sm text-ink">
-                        <strong>Save {SITE_PROMO.percentOff}%</strong> with this code at checkout
+                        <strong>Save {SITE_PROMO.percentOff}%</strong>{" "}
+                        {IS_SITE_TOUR_CHECKOUT
+                          ? "when you book here. Code applied automatically at checkout"
+                          : "with this code at checkout"}
                       </p>
                       <PromoCodeButton code={SITE_PROMO.code} />
                     </div>
                   )}
                   <Link
-                    href={PEEK_BOOKING_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={book.href}
+                    target={book.target}
+                    rel={book.rel}
                     className="mt-4 block w-full text-center px-6 py-3 bg-ink text-white font-sans font-semibold text-sm rounded-full hover:bg-charcoal transition-colors cursor-pointer"
                   >
                     Book This Tour

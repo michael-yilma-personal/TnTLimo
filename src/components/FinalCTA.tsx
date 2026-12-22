@@ -3,9 +3,11 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { fadeUp, stagger, viewport } from "@/lib/motionVariants";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { tourBookingLinkProps } from "@/lib/siteBooking";
 
 export default function FinalCTA() {
+  // Generic "Book a Tour": Peek, or the tour picker on our own checkout.
+  const tourBook = tourBookingLinkProps();
   return (
     <section
       id="book"
@@ -88,9 +90,9 @@ export default function FinalCTA() {
               </svg>
             </Link>
             <Link
-              href={PEEK_BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={tourBook.href}
+              target={tourBook.target}
+              rel={tourBook.rel}
               className="inline-flex items-center justify-center gap-2 px-9 py-4 border border-white/30 bg-white/5 text-white font-sans font-medium text-base rounded-full transition-colors duration-200 hover:border-white/70 hover:bg-white/12 active:scale-[0.97] cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/30 focus:ring-offset-2 focus:ring-offset-charcoal"
             >
               Book a Tour

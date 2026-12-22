@@ -36,6 +36,7 @@ export default function PrivateLATourPage() {
       <Header />
       <main>
         <ServiceHero
+          product="private-tour"
           eyebrow="100% Private · Fully Customizable · Departing from Anaheim"
           headline="Private Los Angeles Tour"
           subheadline={`See Los Angeles your way — your vehicle, your itinerary, your pace. Custom 6–7 hour private days from $${SITE_PRICING.privateTour6to7Hr[0].price} for 1–4 guests (per group), or plan a longer full-day route. Movie-star home drives, Rodeo shopping, and airport dropoffs available — just ask.`}
@@ -122,6 +123,7 @@ export default function PrivateLATourPage() {
           ]}
         />
         <ServiceCTA
+          product="private-tour"
           headline="Ready to Experience LA Your Way?"
           subtext="Your group, your vehicle, your itinerary. Check availability and let's plan your perfect private Los Angeles day."
           trustPoints={["100% private — just your group", "Hotel pickup from Anaheim included", "5-star rated, expert local guide"]}

@@ -38,7 +38,12 @@ export const CONVERSION_LABELS = {
   customQuoteRequest: `${GOOGLE_ADS_ID}/qXJYCNvEsPUcEKLVlOQD`,
   /** Any tap on a `tel:` link anywhere on the site. */
   phoneNumberClick: `${GOOGLE_ADS_ID}/WS9BCN7EsPUcEKLVlOQD`,
-  /** Click through to Peek tour checkout. Secondary in Google Ads — see below. */
+  /**
+   * Click through to Peek tour checkout. Secondary in Google Ads — see below.
+   * Only fires while `NEXT_PUBLIC_TOUR_CHECKOUT=peek`; on our own checkout the
+   * click is a GA4 `begin_checkout` instead and real revenue is reported by
+   * `bookingPurchase` on /booking/success.
+   */
   peekTourBookingClick: `${GOOGLE_ADS_ID}/mjPqCOHEsPUcEKLVlOQD`,
 } as const;
 
@@ -146,6 +151,61 @@ export function trackPhoneNumberClick(): void {
 
 export function trackPeekTourBookingClick(): void {
   trackConversion(CONVERSION_LABELS.peekTourBookingClick);
+}
+
+/**
+ * A visitor clicked a tour "Book" button that leads into our own tour checkout
+ * (`/tours/book`). This replaces the Peek click once tour checkout is on-site.
+ *
+ * GA4 event, NOT a Google Ads conversion: like the Peek click it is intent,
+ * not revenue, and now that the purchase itself happens on our site the paid
+ * booking is what Ads should optimise for (`trackBookingPurchase`).
+ *
+ * `productCode` is null for a generic "Book a Tour" button that opens the
+ * three-tour picker. Not deduplicated: each click is a separate start, the
+ * same way each Peek click was counted.
+ */
+export function trackTourCheckoutStart(productCode: string | null): void {
+  const g = gtag();
+  if (!g) return;
+  try {
+    g("event", "begin_checkout", {
+      send_to: GA4_MEASUREMENT_ID,
+      currency: "USD",
+      checkout_type: "tour",
+      tour_product: productCode ?? "picker",
+      ...(productCode ? { items: [{ item_id: productCode, item_category: "tour" }] } : {}),
+    });
+  } catch {
+    // Swallow — analytics is never load-bearing.
+  }
+}
+
+/**
+ * The customer finished the tour booking form and is being sent to Stripe
+ * Checkout. Paired with `trackTourCheckoutStart` (form opened) and
+ * `trackBookingPurchase` (paid), this splits tour drop-off into "left the
+ * form" and "left at the card page".
+ *
+ * GA4 `add_payment_info` rather than a second `begin_checkout`, so the tour
+ * funnel has one event per stage. (The transportation wizard has no earlier
+ * click event, so its Stripe hand-off stays `begin_checkout` —
+ * see `trackCheckoutRedirect`.)
+ */
+export function trackTourPaymentRedirect(valueUsd: number | null): void {
+  const g = gtag();
+  if (!g) return;
+  try {
+    g("event", "add_payment_info", {
+      send_to: GA4_MEASUREMENT_ID,
+      currency: "USD",
+      checkout_type: "tour",
+      payment_type: "card",
+      ...(valueUsd === null ? {} : { value: valueUsd }),
+    });
+  } catch {
+    // Swallow — analytics is never load-bearing.
+  }
 }
 
 /**

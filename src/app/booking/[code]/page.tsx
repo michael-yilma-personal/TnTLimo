@@ -9,6 +9,8 @@ import { verifyManageToken } from "@/lib/booking/manageToken";
 import { isWithinFreeCancelWindow, hoursUntilPickup } from "@/lib/booking/cancellation";
 import { getTenant } from "@/lib/tenant";
 import CancelBookingButton from "@/components/booking/CancelBookingButton";
+import { customerDetailRows } from "@/lib/booking/describeBooking";
+import { getTourProduct } from "@/lib/tours/config";
 
 const tenant = getTenant();
 
@@ -78,6 +80,15 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
   const hoursLeft = hoursUntilPickup(pickupAt);
   const cancelled = booking.status === "cancelled";
 
+  // Tour bookings (our own tour checkout) show tour facts and tour wording.
+  const tourProduct = getTourProduct(booking.productCode);
+  const isTour = tourProduct !== null;
+  const until = isTour ? "departure" : "pickup";
+  // Phone and imported bookings were not paid through Stripe, so there is
+  // nothing for the self-service button to refund.
+  const paidOnline = Boolean(booking.stripeSessionId || booking.stripePaymentIntentId);
+  const refunded = Boolean(booking.stripeRefundId);
+
   return (
     <>
       <Header solid />
@@ -85,7 +96,7 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
         <div className="max-w-2xl mx-auto px-5 sm:px-8">
           <div className="mb-8">
             <Link
-              href="/transportation"
+              href={tourProduct ? tourProduct.sitePath : "/transportation"}
               className="inline-flex items-center gap-1 font-sans text-sm text-muted hover:text-ink transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -112,31 +123,49 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
               <BookingStatusBadge status={booking.status} />
             </div>
 
-            <dl className="mt-5 space-y-3 font-sans text-sm">
-              <Row label="Pickup">
-                {new Intl.DateTimeFormat("en-US", {
-                  weekday: "short",
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZone: "America/Los_Angeles",
-                }).format(pickupAt)}{" "}
-                PT
-              </Row>
+            <dl className="mt-5 space-y-3 font-sans text-sm" data-testid="manage-details">
+              {isTour ? (
+                customerDetailRows(booking)
+                  .filter((row) => row.label !== "Tour" && row.label !== "Promo code")
+                  .map((row) => (
+                    <Row key={row.label} label={row.label}>
+                      {row.value}
+                    </Row>
+                  ))
+              ) : (
+                <Row label="Pickup">
+                  {new Intl.DateTimeFormat("en-US", {
+                    weekday: "short",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone: "America/Los_Angeles",
+                  }).format(pickupAt)}{" "}
+                  PT
+                </Row>
+              )}
               <Row label="Phone">{booking.customerPhone}</Row>
-              {(() => {
-                const payload = booking.payload as Record<string, unknown>;
-                const notes = typeof payload?.notes === "string" ? payload.notes.trim() : "";
-                return notes ? <Row label="Notes">{notes}</Row> : null;
-              })()}
+              {!isTour &&
+                (() => {
+                  const payload = booking.payload as Record<string, unknown>;
+                  const notes = typeof payload?.notes === "string" ? payload.notes.trim() : "";
+                  return notes ? <Row label="Notes">{notes}</Row> : null;
+                })()}
               <Row label="Subtotal">${(booking.subtotalCents / 100).toFixed(2)}</Row>
+              {isTour && (booking.discountCents ?? 0) > 0 && (
+                <Row label={`Promo ${booking.promoCode ?? ""}`.trim()}>
+                  −${((booking.discountCents ?? 0) / 100).toFixed(2)}
+                </Row>
+              )}
               {booking.gratuityCents > 0 && (
                 <Row label="Gratuity">${(booking.gratuityCents / 100).toFixed(2)}</Row>
               )}
               <div className="pt-3 border-t border-border flex justify-between">
-                <dt className="font-semibold text-ink">{cancelled ? "Refunded" : "Total paid"}</dt>
+                <dt className="font-semibold text-ink">
+                  {cancelled ? (refunded || !isTour ? "Refunded" : "Total") : paidOnline || !isTour ? "Total paid" : "Total"}
+                </dt>
                 <dd className="font-display text-xl font-semibold text-ink">
                   ${(booking.totalCents / 100).toFixed(2)}
                 </dd>
@@ -148,11 +177,19 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
           {!cancelled && booking.status === "confirmed" && (
             <div className="mt-6 rounded-3xl border border-border bg-white p-6 sm:p-8">
               <h2 className="font-display text-xl font-semibold text-ink">Need to cancel?</h2>
-              {cancellable ? (
+              {isTour && !paidOnline ? (
+                <p className="mt-2 font-sans text-sm text-muted leading-relaxed">
+                  This booking was made with us directly. To cancel or change it, please call us at{" "}
+                  <a href={tenant.supportPhone.href} className="text-gold hover:underline">
+                    {tenant.supportPhone.display}
+                  </a>
+                  .
+                </p>
+              ) : cancellable ? (
                 <>
                   <p className="mt-2 font-sans text-sm text-muted leading-relaxed">
                     You&apos;re still within the free cancellation window ({Math.floor(hoursLeft)} hours
-                    until pickup). Cancelling will refund the full amount to your original card. Refunds
+                    until {until}). Cancelling will refund the full amount to your original card. Refunds
                     typically appear within 5–10 business days.
                   </p>
                   <div className="mt-5">
@@ -165,7 +202,7 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
                 </>
               ) : (
                 <p className="mt-2 font-sans text-sm text-muted leading-relaxed">
-                  Free cancellation has closed (less than 24 hours until pickup). To request changes, please
+                  Free cancellation has closed (less than 24 hours until {until}). To request changes, please
                   call us at{" "}
                   <a href={tenant.supportPhone.href} className="text-gold hover:underline">
                     {tenant.supportPhone.display}
@@ -183,10 +220,16 @@ export default async function ManageBookingPage({ params, searchParams }: PagePr
                 {booking.cancelledAt
                   ? ` on ${new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(new Date(booking.cancelledAt))} PT`
                   : ""}
-                . The refund has been issued back to your original card.
+                .{" "}
+                {refunded || !isTour
+                  ? "The refund has been issued back to your original card."
+                  : "No refund was issued for this cancellation. Please contact us if you have questions."}
               </p>
               <p className="mt-3 font-sans text-sm text-muted">
-                <Link href="/transportation/book" className="text-gold hover:underline">
+                <Link
+                  href={tourProduct ? `/tours/book?product=${tourProduct.code}` : "/transportation/book"}
+                  className="text-gold hover:underline"
+                >
                   Book again →
                 </Link>
               </p>
