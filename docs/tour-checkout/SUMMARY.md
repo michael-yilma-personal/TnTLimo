@@ -71,7 +71,7 @@ Found during the build:
 
 ## Files touched
 
-About 120 files; roughly 12,000 lines added, 170 changed in existing files.
+About 130 files (13 of them screenshots); roughly 12,500 lines added, about 170 changed in existing files.
 
 **New**
 - `config/tours.json`: all product facts (prices, times, capacity, vehicle, wording).
