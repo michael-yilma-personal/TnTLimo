@@ -4,6 +4,7 @@ import { getTenant } from "@/lib/tenant";
 import { signManageToken } from "@/lib/booking/manageToken";
 import { renderConfirmationEmail } from "./templates/confirmation";
 import { renderCancellationEmail } from "./templates/cancellation";
+import { routeTourEmail, writeToOutbox } from "@/lib/tours/emailRouting";
 
 const LOG = "[booking/email/send]";
 
@@ -21,7 +22,7 @@ function getResend(): Resend {
   return cached;
 }
 
-function manageUrl(booking: Booking, siteUrl: string): string {
+export function manageUrl(booking: Booking, siteUrl: string): string {
   const token = signManageToken(booking.id);
   return `${siteUrl}/booking/${booking.confirmationCode}?t=${encodeURIComponent(token)}`;
 }
@@ -36,7 +37,7 @@ function manageUrl(booking: Booking, siteUrl: string): string {
  * send. This helper inspects the return and throws on `error` so the calling
  * dispatch layer can record the failure properly.
  */
-async function sendOne(args: {
+export async function sendOne(args: {
   from: string;
   to: string;
   subject: string;
@@ -46,9 +47,32 @@ async function sendOne(args: {
   audience: "customer" | "operator";
   /** Booking code for log correlation. */
   bookingCode: string;
+  /**
+   * Tour-checkout email. These go through `routeTourEmail`, which keeps test
+   * bookings from emailing real people: redirected to `TOUR_TEST_EMAIL_TO`
+   * when that is set, and only logged outside production otherwise.
+   * Transportation emails never set this and behave exactly as before.
+   */
+  tour?: boolean;
 }): Promise<string> {
+  const { from, html, replyTo, audience, bookingCode } = args;
+  let { to, subject } = args;
+
+  if (args.tour) {
+    const route = routeTourEmail(to, subject);
+    if (route.mode === "log") {
+      console.log(
+        `${LOG} [not sent — dev] ${audience} tour email for ${bookingCode} ` +
+          `(to=${to}, subject=${JSON.stringify(subject)})`
+      );
+      await writeToOutbox({ to, subject, html, audience, bookingCode });
+      return "logged";
+    }
+    to = route.to;
+    subject = route.subject;
+  }
+
   const resend = getResend();
-  const { from, to, subject, html, replyTo, audience, bookingCode } = args;
 
   console.log(
     `${LOG} sending ${audience} email for ${bookingCode} ` +
@@ -77,6 +101,7 @@ async function sendOne(args: {
 export async function sendBookingConfirmation(booking: Booking): Promise<void> {
   const tenant = getTenant();
   const link = manageUrl(booking, tenant.siteUrl);
+  const tour = Boolean(booking.productCode);
 
   console.log(
     `${LOG} sendBookingConfirmation ${booking.confirmationCode}: ` +
@@ -93,15 +118,19 @@ export async function sendBookingConfirmation(booking: Booking): Promise<void> {
   // Customer email first — if this fails the dispatcher will retry the whole
   // flow on the next Stripe webhook attempt, so we don't want to send a
   // success-looking operator copy first.
-  await sendOne({
-    from: tenant.fromEmail,
-    to: booking.customerEmail,
-    subject,
-    html,
-    replyTo: tenant.supportEmail,
-    audience: "customer",
-    bookingCode: booking.confirmationCode,
-  });
+  // Operator-entered bookings (phone / Peek import) may have no customer email.
+  if (booking.customerEmail) {
+    await sendOne({
+      from: tenant.fromEmail,
+      to: booking.customerEmail,
+      subject,
+      html,
+      replyTo: tenant.supportEmail,
+      audience: "customer",
+      bookingCode: booking.confirmationCode,
+      tour,
+    });
+  }
 
   // Operator copy — same content, different greeting. If THIS fails after the
   // customer copy succeeded, log and swallow: the customer already got their
@@ -114,6 +143,7 @@ export async function sendBookingConfirmation(booking: Booking): Promise<void> {
       html: internalHtml,
       audience: "operator",
       bookingCode: booking.confirmationCode,
+      tour,
     });
   } catch (err) {
     console.error(
@@ -131,6 +161,7 @@ export async function sendBookingCancellation(
   refundCents: number
 ): Promise<void> {
   const tenant = getTenant();
+  const tour = Boolean(booking.productCode);
 
   console.log(
     `${LOG} sendBookingCancellation ${booking.confirmationCode}: ` +
@@ -143,15 +174,18 @@ export async function sendBookingCancellation(
     refundCents,
   });
 
-  await sendOne({
-    from: tenant.fromEmail,
-    to: booking.customerEmail,
-    subject,
-    html,
-    replyTo: tenant.supportEmail,
-    audience: "customer",
-    bookingCode: booking.confirmationCode,
-  });
+  if (booking.customerEmail) {
+    await sendOne({
+      from: tenant.fromEmail,
+      to: booking.customerEmail,
+      subject,
+      html,
+      replyTo: tenant.supportEmail,
+      audience: "customer",
+      bookingCode: booking.confirmationCode,
+      tour,
+    });
+  }
 
   try {
     await sendOne({
@@ -161,6 +195,7 @@ export async function sendBookingCancellation(
       html: internalHtml,
       audience: "operator",
       bookingCode: booking.confirmationCode,
+      tour,
     });
   } catch (err) {
     console.error(

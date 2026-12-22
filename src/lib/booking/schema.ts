@@ -9,6 +9,7 @@ import {
   date,
   boolean,
   unique,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -181,6 +182,23 @@ export const promoCodes = pgTable("promo_codes", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * One row per scheduled job per day, so a job that is triggered twice (Netlify
+ * retries, or the two UTC schedules that cover daylight-saving time) does its
+ * once-a-day work only once. Used by the operator manifest email.
+ */
+export const tourJobRuns = pgTable(
+  "tour_job_runs",
+  {
+    tenantId: text("tenant_id").notNull().default("tnt"),
+    job: text("job").notNull(),
+    /** The tenant-local day the run was for. */
+    runDate: date("run_date", { mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.tenantId, table.job, table.runDate] })]
+);
 
 export type Booking = typeof bookings.$inferSelect;
 export type NewBooking = typeof bookings.$inferInsert;

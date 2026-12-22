@@ -28,6 +28,14 @@ CREATE TABLE "promo_codes" (
 	CONSTRAINT "promo_codes_code_unique" UNIQUE("code")
 );
 --> statement-breakpoint
+CREATE TABLE "tour_job_runs" (
+	"tenant_id" text DEFAULT 'tnt' NOT NULL,
+	"job" text NOT NULL,
+	"run_date" date NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "tour_job_runs_tenant_id_job_run_date_pk" PRIMARY KEY("tenant_id","job","run_date")
+);
+--> statement-breakpoint
 ALTER TABLE "bookings" ADD COLUMN "product_code" text;--> statement-breakpoint
 ALTER TABLE "bookings" ADD COLUMN "departure_date" date;--> statement-breakpoint
 ALTER TABLE "bookings" ADD COLUMN "departure_time" text;--> statement-breakpoint

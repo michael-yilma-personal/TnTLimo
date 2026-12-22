@@ -2,6 +2,7 @@ import type { Booking } from "@/lib/booking/schema";
 import type { Tenant } from "@/lib/tenant";
 import { describeBooking, customerDetailRows } from "@/lib/booking/describeBooking";
 import { emailShell, escapeHtml, formatMoney, formatPickup } from "../shared";
+import { renderTourConfirmationEmail } from "./tourConfirmation";
 
 export interface ConfirmationEmail {
   /** Customer-facing subject line. */
@@ -21,6 +22,9 @@ export function renderConfirmationEmail(args: {
   manageUrl: string;
 }): ConfirmationEmail {
   const { booking, tenant, manageUrl } = args;
+  // Tour bookings have their own confirmation (pickup window, what to know).
+  if (booking.productCode) return renderTourConfirmationEmail(args);
+
   const customerName = `${booking.customerFirstName} ${booking.customerLastName}`.trim();
   const pickup = formatPickup(booking.pickupAt, tenant.timezone);
 

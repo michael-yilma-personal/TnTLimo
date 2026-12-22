@@ -4,6 +4,9 @@ import {
   PASSENGER_GROUPS,
 } from "@/lib/booking/pricing/data";
 import { AIRPORTS } from "@/lib/transportationLocations";
+import { getTourProduct } from "@/lib/tours/config";
+import { describeGuests, formatCents } from "@/lib/tours/pricing";
+import { formatDateLong, formatTime12 } from "@/lib/tours/time";
 
 /**
  * A single label/value pair describing one facet of a booking.
@@ -33,6 +36,10 @@ export function describeBooking(booking: Booking): BookingDetailRow[] {
   const p = (booking.payload ?? {}) as Record<string, unknown>;
   const rows: BookingDetailRow[] = [];
 
+  // Tour bookings (our own tour checkout) carry a product code and have their
+  // own set of facts; none of the transportation rows below apply to them.
+  if (booking.productCode) return tourRows(booking, p);
+
   switch (booking.serviceCode) {
     case "airport-transfer":
       rows.push(...airportRows(p));
@@ -58,6 +65,74 @@ export function customerDetailRows(booking: Booking): BookingDetailRow[] {
 }
 
 /* ── Per-service row builders ─────────────────────────────────────────────── */
+
+const SOURCE_LABELS: Record<string, string> = {
+  site: "Website",
+  phone: "Phone booking",
+  "peek-import": "Imported from Peek",
+};
+
+function tourRows(booking: Booking, p: Record<string, unknown>): BookingDetailRow[] {
+  const product = getTourProduct(booking.productCode);
+  const rows: BookingDetailRow[] = [];
+  const guestCount = booking.guestCount ?? 0;
+
+  rows.push({ label: "Tour", value: product?.name ?? booking.serviceLabel });
+  rows.push({
+    label: "Date",
+    value: booking.departureDate ? formatDateLong(booking.departureDate) : "Not provided",
+  });
+  rows.push({
+    label: "Start time",
+    value: booking.departureTime ? formatTime12(booking.departureTime) : "Not provided",
+  });
+  if (product?.pickupWindowText) {
+    rows.push({ label: "Pickup window", value: product.pickupWindowText });
+  }
+  rows.push({
+    label: "Guests",
+    value: product
+      ? describeGuests(product, booking.ticketCounts, guestCount)
+      : `${guestCount} guests`,
+  });
+  rows.push({ label: "Pickup", value: str(p.pickupAddress) || "Not provided" });
+  if (product?.askDropoff) {
+    rows.push({
+      label: "Drop-off",
+      value: str(p.dropoffAddress) || "Same as pickup",
+    });
+  }
+
+  const notes = str(p.notes);
+  if (notes) rows.push({ label: "Notes", value: notes });
+
+  if (booking.promoCode) {
+    rows.push({
+      label: "Promo code",
+      value: `${booking.promoCode} (−${formatCents(booking.discountCents ?? 0)})`,
+    });
+  }
+
+  if (p.pickupOutsideArea === true) {
+    rows.push({
+      label: "Pickup area",
+      value: "Outside the usual pickup area — confirm with the guest",
+      internalOnly: true,
+    });
+  }
+  rows.push({
+    label: "Source",
+    value: SOURCE_LABELS[booking.source ?? "site"] ?? String(booking.source),
+    internalOnly: true,
+  });
+  if (p.paidOutsideSystem === true) {
+    rows.push({ label: "Payment", value: "Paid outside our system", internalOnly: true });
+  }
+  const reference = str(p.externalReference);
+  if (reference) rows.push({ label: "Reference", value: reference, internalOnly: true });
+
+  return rows;
+}
 
 function airportRows(p: Record<string, unknown>): BookingDetailRow[] {
   const rows: BookingDetailRow[] = [];

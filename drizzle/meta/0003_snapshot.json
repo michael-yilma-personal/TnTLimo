@@ -1,5 +1,5 @@
 {
-  "id": "94e6492a-f397-4e63-9392-b0190b803a39",
+  "id": "796eed7f-da78-48a7-b364-2f6d1713ba4f",
   "prevId": "42fb7b37-198d-40e5-95b1-af52d80f86ea",
   "version": "7",
   "dialect": "postgresql",
@@ -544,6 +544,54 @@
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tour_job_runs": {
+      "name": "tour_job_runs",
+      "schema": "",
+      "columns": {
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'tnt'"
+        },
+        "job": {
+          "name": "job",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "run_date": {
+          "name": "run_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "tour_job_runs_tenant_id_job_run_date_pk": {
+          "name": "tour_job_runs_tenant_id_job_run_date_pk",
+          "columns": [
+            "tenant_id",
+            "job",
+            "run_date"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

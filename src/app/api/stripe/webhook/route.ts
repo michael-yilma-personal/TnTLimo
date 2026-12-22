@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, ne, or } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db } from "@/lib/booking/db";
 import { bookings } from "@/lib/booking/schema";
 import { getStripe } from "@/lib/booking/stripe";
 import { dispatchConfirmationEmail } from "@/lib/booking/email/dispatch";
+import { redeemPromo } from "@/lib/tours/promo";
 
 export const runtime = "nodejs";
 
@@ -93,6 +94,9 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         ? session.payment_intent
         : session.payment_intent?.id ?? null;
 
+    // The status guard in the WHERE makes the promotion atomic: if Stripe
+    // delivers the event twice at once, only one UPDATE returns a row, so the
+    // once-only work below (counting the promo) cannot run twice.
     const [updated] = await db
       .update(bookings)
       .set({
@@ -100,10 +104,26 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         stripePaymentIntentId: paymentIntentId,
         updatedAt: new Date(),
       })
-      .where(eq(bookings.id, bookingId))
+      .where(and(eq(bookings.id, bookingId), ne(bookings.status, "confirmed")))
       .returning();
-    if (!updated) return;
-    current = updated;
+    if (updated) {
+      current = updated;
+      // Tour bookings: count the promo code now that the payment is real.
+      if (updated.productCode && updated.promoCode) {
+        try {
+          await redeemPromo(updated.promoCode);
+        } catch (err) {
+          // Never fail a paid booking over a usage counter.
+          console.error(`[stripe webhook] promo redeem failed for ${updated.confirmationCode}:`, err);
+        }
+      }
+    } else {
+      // A concurrent delivery confirmed it first — reload and carry on to the
+      // (idempotent) email stage.
+      const [reloaded] = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
+      if (!reloaded) return;
+      current = reloaded;
+    }
   }
 
   // STAGE 2: send the confirmation email — idempotent independently of status.
@@ -119,8 +139,18 @@ async function handleCheckoutFailed(session: Stripe.Checkout.Session) {
   const bookingId = session.metadata?.bookingId;
   if (!bookingId) return;
 
+  // Transportation rows: unchanged (always marked failed).
+  // Tour rows: only while still unpaid. An operator may have confirmed the
+  // booking by hand (e.g. paid by phone) while the Stripe session was still
+  // open; its later expiry must not drop a confirmed guest off the manifest.
+  // Marking it failed is also what releases the held seats.
   await db
     .update(bookings)
     .set({ status: "payment_failed", updatedAt: new Date() })
-    .where(eq(bookings.id, bookingId));
+    .where(
+      and(
+        eq(bookings.id, bookingId),
+        or(isNull(bookings.productCode), eq(bookings.status, "pending"))
+      )
+    );
 }
