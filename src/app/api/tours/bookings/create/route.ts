@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createTourBookingSchema, firstIssue } from "@/lib/tours/booking";
 import { createTourCheckout } from "@/lib/tours/checkout";
 import { TOURS_CONFIG } from "@/lib/tours/config";
+import { IS_SITE_TOUR_CHECKOUT } from "@/lib/siteBooking";
 
 export const runtime = "nodejs";
 
@@ -17,6 +18,15 @@ export async function POST(request: Request) {
   // Short id we surface to the client so a user-reported failure can be
   // correlated with the matching line in Netlify's function logs.
   const diagnosticId = Math.random().toString(36).slice(2, 8);
+
+  // The switch is on "peek": tours are sold through Peek, not here. (Bookings
+  // the owner enters by hand in the admin are a different route and still work.)
+  if (!IS_SITE_TOUR_CHECKOUT) {
+    return NextResponse.json(
+      { error: "Online tour booking isn't open here right now. Please call us to book.", diagnosticId },
+      { status: 409 }
+    );
+  }
 
   try {
     const body = await request.json().catch(() => null);

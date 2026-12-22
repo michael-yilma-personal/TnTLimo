@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TourBookingFlow from "@/components/tours/TourBookingFlow";
-import { buildTourBookingHref } from "@/lib/siteBooking";
+import { IS_SITE_TOUR_CHECKOUT, PEEK_BOOKING_URL, buildTourBookingHref } from "@/lib/siteBooking";
 import { TOURS_CONFIG, getTourProduct } from "@/lib/tours/config";
 import { getTenant } from "@/lib/tenant";
 
@@ -32,6 +33,11 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
  * /tours/book?product=…&promo=…   → same, with the promo code pre-applied
  */
 export default async function TourBookPage({ searchParams }: PageProps) {
+  // While the switch is on "peek" (before go-live, or after a rollback) our
+  // checkout is closed: anyone who lands here goes to Peek like every Book
+  // button does, so seats are only ever sold in one place.
+  if (!IS_SITE_TOUR_CHECKOUT) redirect(PEEK_BOOKING_URL);
+
   const { product: code, promo, cancelled } = await searchParams;
   const product = getTourProduct(code);
 

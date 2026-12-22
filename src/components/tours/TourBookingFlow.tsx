@@ -386,19 +386,38 @@ export default function TourBookingFlow({
         return;
       }
       setPromoChecking(true);
+      type PromoReply = { valid?: boolean; code?: string; percentOff?: number; error?: string };
+      // One check. `null` means we got no real answer (network or server
+      // trouble), which is different from "that code is not valid".
+      const check = async (): Promise<PromoReply | null> => {
+        try {
+          const res = await fetch("/api/tours/promo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, productCode: product.code }),
+          });
+          const data = (await res.json().catch(() => null)) as PromoReply | null;
+          return data && typeof data.valid === "boolean" ? data : null;
+        } catch {
+          return null;
+        }
+      };
       try {
-        const res = await fetch("/api/tours/promo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, productCode: product.code }),
-        });
-        const data = (await res.json().catch(() => ({}))) as {
-          valid?: boolean;
-          code?: string;
-          percentOff?: number;
-          error?: string;
-        };
-        if (data.valid && data.code && data.percentOff) {
+        let data = await check();
+        if (!data) {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+          data = await check();
+        }
+        if (!data) {
+          // Keep the code in the box so a discount from a link is not lost
+          // without the customer knowing.
+          setPromo(null);
+          setPromoInput(code);
+          setPromoMessage({
+            ok: false,
+            text: "We couldn't check that code. Tap Apply to try again.",
+          });
+        } else if (data.valid && data.code && data.percentOff) {
           setPromo({ code: data.code, percentOff: data.percentOff });
           setPromoInput(data.code);
           setPromoMessage({ ok: true, text: `${data.code} applied: ${data.percentOff}% off.` });
@@ -412,11 +431,6 @@ export default function TourBookingFlow({
           } else {
             setPromoMessage({ ok: false, text: data.error ?? "That promo code isn't valid." });
           }
-        }
-      } catch {
-        setPromo(null);
-        if (!opts.silent) {
-          setPromoMessage({ ok: false, text: "We couldn't check that code. Please try again." });
         }
       } finally {
         setPromoChecking(false);
