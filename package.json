@@ -15,7 +15,7 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "DATABASE_URL=postgres://tnt@localhost:54329/tnt_dev NEON_LOCAL_WS_PROXY=localhost:54330/v1 vitest run src/lib/tours/reserve.db.test.ts",
+    "test:db": "DATABASE_URL=postgres://tnt@localhost:54329/tnt_dev NEON_LOCAL_WS_PROXY=localhost:54330/v1 BOOKING_TOKEN_SECRET=local-test-token-secret-0123456789abcdef vitest run src/lib/tours/reserve.db.test.ts src/app/api/admin/tours/routes.db.test.ts",
     "test:e2e": "playwright test",
     "devdb:start": "scripts/dev-db.sh start",
     "devdb:stop": "scripts/dev-db.sh stop",

@@ -59,4 +59,8 @@ export ADMIN_USER="e2e-admin"
 export ADMIN_PASS="e2e-admin-password"
 export BOOKING_TOKEN_SECRET="e2e-booking-token-secret-0123456789abcdef0123456789"
 
+# The dev server restarts itself when its memory runs high, which drops
+# whatever request is in flight and fails a test. Give it room.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=8192"
+
 exec npx next dev -p "$PORT"

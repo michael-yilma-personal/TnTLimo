@@ -1,3 +1,5 @@
+// Dev helper: screenshot a page at a given viewport and report horizontal overflow.
+//   node scripts/screenshot.mjs <url> <out.png> [width=390] [height=844] [fullPage=1]
 import { chromium } from "@playwright/test";
 const [url, out, width = "390", height = "844", full = "1"] = process.argv.slice(2);
 const browser = await chromium.launch();

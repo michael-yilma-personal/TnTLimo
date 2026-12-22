@@ -213,6 +213,46 @@ export default function TourBookingFlow({
     setHydrated(true);
   }, [product.code, timezone]);
 
+  /* ── Back from Stripe without paying: give the held seats back ───────── */
+  // Otherwise the customer's own hold counts against them (a private tour
+  // would even show their chosen date as taken). Availability waits for this.
+  const [holdSettled, setHoldSettled] = useState(!cancelled);
+  useEffect(() => {
+    if (!cancelled) return;
+    let token: string | null = null;
+    try {
+      token = window.sessionStorage.getItem(HOLD_KEY);
+    } catch {
+      // Storage unavailable — nothing to release from this browser.
+    }
+    if (!token) {
+      setHoldSettled(true);
+      return;
+    }
+    let active = true;
+    fetch("/api/tours/bookings/release", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ holdToken: token }),
+    })
+      .then(() => {
+        try {
+          window.sessionStorage.removeItem(HOLD_KEY);
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {
+        // The hold expires on its own; the next attempt also releases it.
+      })
+      .finally(() => {
+        if (active) setHoldSettled(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cancelled]);
+
   /* ── Persist the draft ───────────────────────────────────────────────── */
   useEffect(() => {
     if (!hydrated) return;
@@ -226,7 +266,7 @@ export default function TourBookingFlow({
   /* ── Availability, one month at a time ───────────────────────────────── */
   const loadMonth = useCallback(
     async (target: string, opts: { force?: boolean } = {}) => {
-      if (!today || !lastBookable) return;
+      if (!today || !lastBookable || !holdSettled) return;
       if (!opts.force && loadedMonths[target]) return;
       const from = `${target}-01` < today ? today : `${target}-01`;
       const monthEnd = lastDayOfMonth(target);
@@ -253,7 +293,7 @@ export default function TourBookingFlow({
         setLoadedMonths((m) => ({ ...m, [target]: "error" }));
       }
     },
-    [today, lastBookable, loadedMonths, product.code]
+    [today, lastBookable, holdSettled, loadedMonths, product.code]
   );
 
   useEffect(() => {
