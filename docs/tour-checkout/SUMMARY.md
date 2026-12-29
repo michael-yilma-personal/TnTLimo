@@ -1,6 +1,6 @@
 # Tour checkout: summary
 
-> **Confirm before go-live: Best of LA pickup time.** Three sources disagree. Peek's description says "pick up between 8:30 and 9 AM, tour begins at 9 AM". Peek's calendar slot is 8:00 AM. The website says pickup is "typically 7:45–8:00 AM". The new checkout stores the departure as **8:00 AM** and tells customers **"Hotel pickup between 7:45 and 8:00 AM. We'll text you the exact time the evening before."** (matching the website). This wording is on the booking page, the confirmation email and the reminder email. Please confirm the right time with the owner. It is one line to change: `pickupWindowText` in `config/tours.json`.
+> **Best of LA pickup time: settled 2026-12-28.** Follows Peek's description: **hotel pickup between 8:30 and 9:00 AM, tour begins at 9:00 AM**. The booking page, emails and website pages all say this. To change it later, edit `times` and `pickupWindowText` in `config/tours.json`, and the wording on the tour page and home page.
 
 > **One thing was not done: the database change has not been applied to any Neon database.** `.env.local` points at production, so it was left alone. Details in [BLOCKERS.md](BLOCKERS.md); the step is in [CUTOVER.md](CUTOVER.md).
 
@@ -56,8 +56,8 @@ Set `NEXT_PUBLIC_TOUR_CHECKOUT=peek`, redeploy, remove the Peek blackout dates. 
 
 From the spec's list:
 
-1. **Best of LA pickup time**: see the top of this page.
-2. **Infant (under 2) ticket** is free and counts toward the 24 seats. Confirm that is how the owner wants it.
+1. **Best of LA pickup time**: settled, see the top of this page.
+2. **Infant (under 2) ticket** is free and counts toward the 24 seats. Confirmed 2026-12-28.
 3. **Shared vehicle**: Private Tour and Universal cannot both run on one day, as in Peek. Change `units` in `config/tours.json` when there is a second vehicle.
 4. **Fees**: Peek's per-booking fee goes away; Stripe's normal card fee applies. No booking fee is added for customers.
 

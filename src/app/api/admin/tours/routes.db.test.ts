@@ -54,7 +54,7 @@ function manual(overrides: Record<string, unknown> = {}) {
   return {
     productCode: "best-of-la",
     date: DATE_A,
-    time: "08:00",
+    time: "09:00",
     tickets: { adult: 2, child: 1, infant: 0 },
     pickup: { address: "Anaheim Marriott" },
     customer: { firstName: "Pat", lastName: "Tester", email: TEST_EMAIL, phone: "714-555-0100" },
@@ -106,7 +106,7 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
     const responses = await Promise.all([
       bookingsPOST(post("/x", manual(), false)),
       checkInPOST(post("/x", { checkedIn: true }, false), params(id)),
-      movePOST(post("/x", { date: DATE_B, time: "08:00" }, false), params(id)),
+      movePOST(post("/x", { date: DATE_B, time: "09:00" }, false), params(id)),
       cancelPOST(post("/x", { reason: "No-show" }, false), params(id)),
       overridesPOST(
         post("/x", { productCode: "best-of-la", date: DATE_A, time: null, closed: true, capacity: null }, false)
@@ -138,7 +138,7 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
       source: "peek-import",
       productCode: "best-of-la",
       departureDate: DATE_A,
-      departureTime: "08:00",
+      departureTime: "09:00",
       guestCount: 3,
       totalCents: 25000,
       stripeSessionId: null,
@@ -237,7 +237,7 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
     // Fill the target date so the move is refused…
     await create({ date: DATE_B, tickets: { adult: 23 } });
     const refused = await movePOST(
-      post("/x", { date: DATE_B, time: "08:00", notifyCustomer: false }),
+      post("/x", { date: DATE_B, time: "09:00", notifyCustomer: false }),
       params(id)
     );
     expect(refused.status).toBe(409);
@@ -245,7 +245,7 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
 
     // …and a free date so it succeeds.
     const moved = await movePOST(
-      post("/x", { date: DATE_C, time: "08:00", notifyCustomer: false }),
+      post("/x", { date: DATE_C, time: "09:00", notifyCustomer: false }),
       params(id)
     );
     expect(moved.status).toBe(200);
@@ -256,7 +256,7 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
 
     // The override forces it onto the full date.
     const forced = await movePOST(
-      post("/x", { date: DATE_B, time: "08:00", overrideCapacity: true, notifyCustomer: false }),
+      post("/x", { date: DATE_B, time: "09:00", overrideCapacity: true, notifyCustomer: false }),
       params(id)
     );
     expect(forced.status).toBe(200);
@@ -314,9 +314,9 @@ describe.skipIf(!isLocalDatabase())("operator tour routes (dev database)", () =>
     expect((await slots("best-of-la", DATE_A))[0]).toMatchObject({ reason: null, capacity: 24 });
 
     // Capacity for one start time.
-    expect((await override({ time: "08:00", closed: false, capacity: 10 })).status).toBe(200);
+    expect((await override({ time: "09:00", closed: false, capacity: 10 })).status).toBe(200);
     expect((await slots("best-of-la", DATE_A))[0]).toMatchObject({ capacity: 10, seatsLeft: 10 });
-    expect((await override({ time: "08:00", closed: false, capacity: 12 })).status).toBe(200);
+    expect((await override({ time: "09:00", closed: false, capacity: 12 })).status).toBe(200);
     expect(await rowCount()).toBe(1);
     expect((await slots("best-of-la", DATE_A))[0].capacity).toBe(12);
 

@@ -65,13 +65,13 @@ describe.skipIf(!isLocalDatabase())("seat reservation under concurrency (dev dat
   it("10 simultaneous bookings for 3 remaining seats: exactly 3 succeed", async () => {
     // Fill the 24-seat departure to 21.
     const seeded = await reserveSeats(
-      input({ product: bestOfLa, date: DATE_A, time: "08:00", guestCount: 21, mode: "confirmed" })
+      input({ product: bestOfLa, date: DATE_A, time: "09:00", guestCount: 21, mode: "confirmed" })
     );
     expect(seeded.ok).toBe(true);
 
     const results = await Promise.all(
       Array.from({ length: 10 }, () =>
-        reserveSeats(input({ product: bestOfLa, date: DATE_A, time: "08:00" }))
+        reserveSeats(input({ product: bestOfLa, date: DATE_A, time: "09:00" }))
       )
     );
 
@@ -87,12 +87,12 @@ describe.skipIf(!isLocalDatabase())("seat reservation under concurrency (dev dat
 
   it("simultaneous 2-seat bookings never overshoot when the remainder is odd", async () => {
     await reserveSeats(
-      input({ product: bestOfLa, date: DATE_A, time: "08:00", guestCount: 19, mode: "confirmed" })
+      input({ product: bestOfLa, date: DATE_A, time: "09:00", guestCount: 19, mode: "confirmed" })
     );
     // 5 seats left, 6 requests for 2 seats each → exactly 2 fit (4 seats), 1 seat stays unsold.
     const results = await Promise.all(
       Array.from({ length: 6 }, () =>
-        reserveSeats(input({ product: bestOfLa, date: DATE_A, time: "08:00", guestCount: 2 }))
+        reserveSeats(input({ product: bestOfLa, date: DATE_A, time: "09:00", guestCount: 2 }))
       )
     );
     expect(results.filter((r) => r.ok)).toHaveLength(2);
@@ -137,17 +137,17 @@ describe.skipIf(!isLocalDatabase())("seat reservation under concurrency (dev dat
 
   it("the operator override books past capacity on purpose", async () => {
     await reserveSeats(
-      input({ product: bestOfLa, date: DATE_A, time: "08:00", guestCount: 24, mode: "confirmed" })
+      input({ product: bestOfLa, date: DATE_A, time: "09:00", guestCount: 24, mode: "confirmed" })
     );
     const refused = await reserveSeats(
-      input({ product: bestOfLa, date: DATE_A, time: "08:00", mode: "confirmed" })
+      input({ product: bestOfLa, date: DATE_A, time: "09:00", mode: "confirmed" })
     );
     expect(refused.ok).toBe(false);
     const forced = await reserveSeats(
       input({
         product: bestOfLa,
         date: DATE_A,
-        time: "08:00",
+        time: "09:00",
         mode: "confirmed",
         overrideCapacity: true,
       })

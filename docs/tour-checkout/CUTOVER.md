@@ -2,15 +2,17 @@
 
 Done once, about 30–45 minutes. Every step can be undone; rollback is step 8.
 
+> **Do the steps in order. Never deploy this code to a site before its database has the change in step 2.** The code reads the new `bookings` columns on every booking, so without them transportation bookings fail too, even with the switch on `peek`.
+
 Nothing in this file is a secret. Where a value is a secret, the file says where to find it instead.
 
 All settings are in **Netlify → Site configuration → Environment variables**. A change to any setting whose name starts with `NEXT_PUBLIC_` only takes effect after a new deploy (**Deploys → Trigger deploy → Deploy site**).
 
 ---
 
-## 1. Merge and set up beta
+## 1. Set up beta
 
-Merge `feat/own-tour-checkout`. On the **beta** site set:
+Beta runs the `feat/own-tour-checkout` branch. **Do not merge to `main` yet**: that deploys to the live site, and comes in step 2. First apply the database change to **the database beta uses** (same command as step 2, with beta's connection string). Then on the **beta** site set:
 
 | Variable | Value on beta |
 |---|---|
@@ -28,15 +30,19 @@ Leave the existing variables (`DATABASE_URL`, `RESEND_API_KEY`, `BOOKING_TOKEN_S
 - `checkout.session.expired`
 - `checkout.session.async_payment_failed`
 
-Then apply the database change to **the database beta uses** (step 2 explains how), redeploy beta, and run [TEST-CHECKLIST.md](TEST-CHECKLIST.md).
+Then redeploy beta and run [TEST-CHECKLIST.md](TEST-CHECKLIST.md).
 
-> Check which database beta's `DATABASE_URL` points at. If beta shares the production database, step 2 is the same single run, and the test bookings from the checklist sit next to real ones until you cancel them (the checklist's "Tidy up" does that).
+> Check which database beta's `DATABASE_URL` points at. If beta shares the production database, the database change in step 2 is the same single run, and the test bookings from the checklist sit next to real ones until you cancel them (the checklist's "Tidy up" does that).
 
-## 2. Apply the database change to production
+## 2. Update the production database, then merge
 
-The change only adds things: three new tables and thirteen new columns on `bookings`. It removes and renames nothing, so the live transportation booking keeps working during and after it.
+**2a. Database first.**
 
-From the project folder:
+The change only adds things: three new tables and thirteen new columns on `bookings`. It removes and renames nothing, so the current live site keeps working during and after it.
+
+Take a restore point first: Neon → Branches → Create branch takes a few seconds.
+
+Then, from the project folder:
 
 ```
 DATABASE_URL="<production connection string from Neon>" npm run db:migrate
@@ -44,9 +50,11 @@ DATABASE_URL="<production connection string from Neon>" npm run db:migrate
 
 Paste the connection string from the Neon console (Connection details → pooled connection). Do not save it in a file.
 
-**Check it worked:** open `/admin/tours` on the site that uses this database. It should load and show today's date with "No bookings" rather than an error.
+**Check it worked:** the command finishes without an error, and in Neon → Tables you can see `departure_overrides`, `promo_codes` and `tour_job_runs`. If it failed, stop here and do not merge.
 
-Take a Neon branch or backup first if you want a restore point; Neon → Branches → Create branch takes a few seconds.
+**2b. Then merge.** Make sure `NEXT_PUBLIC_TOUR_CHECKOUT` on production is `peek` or not set, then merge `feat/own-tour-checkout` into `main` and let it deploy. Customers still book tours through Peek.
+
+**Check it worked:** `/admin/tours` on the live site loads and shows today's date with "No bookings", `/admin/bookings` still lists the existing bookings, and a Book button still opens Peek.
 
 ## 3. Pick the cutover date and black it out in Peek
 
