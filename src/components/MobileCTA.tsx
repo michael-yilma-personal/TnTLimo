@@ -4,19 +4,23 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { tourBookingLinkProps, tourProductForPath } from "@/lib/siteBooking";
 import { SITE_CONTACT } from "@/lib/siteContact";
 
 export default function MobileCTA() {
   const [visible, setVisible] = useState(false);
 
   /**
-   * Tours check out on Peek; transportation checks out on the on-site wizard.
-   * The home page sells both, so its bar offers both and Call shrinks to an
-   * icon to make room. The tour pages keep Call + a single tour button — same
-   * route-follows-product rule as the header CTA.
+   * Tours check out through tour checkout (Peek, or our own /tours/book — see
+   * `NEXT_PUBLIC_TOUR_CHECKOUT`); transportation checks out on the on-site
+   * wizard. The home page sells both, so its bar offers both and Call shrinks
+   * to an icon to make room. The tour pages keep Call + a single tour button
+   * — same route-follows-product rule as the header CTA: on a product page it
+   * books that product, elsewhere it opens the tour picker.
    */
-  const isHome = (usePathname() ?? "/") === "/";
+  const pathname = usePathname() ?? "/";
+  const isHome = pathname === "/";
+  const tourBook = tourBookingLinkProps(tourProductForPath(pathname));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -75,11 +79,11 @@ export default function MobileCTA() {
               </Link>
             )}
 
-            {/* Tour — Peek checkout. Primary on tour pages, outlined on home. */}
+            {/* Tour checkout. Primary on tour pages, outlined on home. */}
             <Link
-              href={PEEK_BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={tourBook.href}
+              target={tourBook.target}
+              rel={tourBook.rel}
               className={
                 isHome
                   ? "flex-1 inline-flex items-center justify-center h-12 px-3 border border-ink/80 bg-white text-ink font-sans text-sm font-bold rounded-full whitespace-nowrap transition-colors duration-200 hover:bg-sand active:scale-[0.97] cursor-pointer focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2"

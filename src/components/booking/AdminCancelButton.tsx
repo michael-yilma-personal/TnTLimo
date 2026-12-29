@@ -19,10 +19,16 @@ export default function AdminCancelButton({
   bookingId,
   confirmationCode,
   total,
+  size = "sm",
 }: {
   bookingId: string;
   confirmationCode: string;
   total: string;
+  /**
+   * "sm" (default) is the compact text link used in the bookings table.
+   * "lg" is a full-size button for the phone-first tour manifest.
+   */
+  size?: "sm" | "lg";
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -54,6 +60,56 @@ export default function AdminCancelButton({
 
   if (status === "done") {
     return <span className="text-xs text-stone-600 font-semibold">Cancelled · refunded</span>;
+  }
+
+  if (size === "lg") {
+    const big =
+      "inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer";
+    if (!confirming) {
+      return (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className={`${big} border-red-300 bg-white text-red-700 hover:border-red-500 hover:bg-red-50`}
+        >
+          Cancel + refund {total}
+        </button>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-stone-700">
+          Refund {total} to the card and cancel {confirmationCode}?
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={cancel}
+            disabled={status === "loading"}
+            className={`${big} border-red-600 bg-red-600 text-white hover:bg-red-700`}
+          >
+            {status === "loading" ? "Cancelling…" : "Yes, cancel + refund"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirming(false);
+              setStatus("idle");
+              setError(null);
+            }}
+            disabled={status === "loading"}
+            className={`${big} border-stone-300 bg-white text-stone-700 hover:border-stone-500`}
+          >
+            Keep booking
+          </button>
+        </div>
+        {error && (
+          <p className="text-sm text-red-700" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
   }
 
   if (!confirming) {

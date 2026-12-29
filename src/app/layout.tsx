@@ -93,8 +93,9 @@ export default function RootLayout({
             </Script>
           </>
         )}
-        {/* Delegated tracking for tel: and Peek links. Safe on beta: the
-            helpers no-op when the Google tag isn't on the page. */}
+        {/* Delegated tracking for tel: and tour-checkout links (Peek, or our own
+            /tours/book). Safe on beta: the helpers no-op when the Google tag
+            isn't on the page. */}
         <ConversionListeners />
         {children}
         {IS_BETA && <BetaBanner />}

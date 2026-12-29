@@ -36,7 +36,7 @@ export default function HomePage() {
         <TrustStrip />
         {/* 4. Transportation services — the new offering */}
         <TransportationServicesSection />
-        {/* 5. Tours — existing offering on Peek */}
+        {/* 5. Tours — booked through tour checkout (Peek or /tours/book, per NEXT_PUBLIC_TOUR_CHECKOUT) */}
         <Services />
         {/* 6. Why choose — combined positioning */}
         <WhyChoose />

@@ -7,6 +7,9 @@ import { db } from "@/lib/booking/db";
 import { bookings, type BookingStatus } from "@/lib/booking/schema";
 import { signManageToken } from "@/lib/booking/manageToken";
 import { getTenant } from "@/lib/tenant";
+import ClearTourDraft from "@/components/tours/ClearTourDraft";
+import { customerDetailRows } from "@/lib/booking/describeBooking";
+import { getTourProduct } from "@/lib/tours/config";
 
 const tenant = getTenant();
 
@@ -46,11 +49,16 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
       .limit(1);
   }
 
+  // Set only for bookings made through our own tour checkout.
+  const tourProduct = booking ? getTourProduct(booking.productCode) : null;
+  const tourRows = booking && tourProduct ? customerDetailRows(booking) : [];
+
   return (
     <>
       <Header solid />
       <main className="bg-cream text-ink min-h-screen pt-20 md:pt-24 pb-24">
         <div className="max-w-2xl mx-auto px-5 sm:px-8">
+          {tourProduct && <ClearTourDraft productCode={tourProduct.code} />}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gold/15 mb-5">
               <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
@@ -100,22 +108,33 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
                   </p>
                 </div>
               </div>
-              <dl className="mt-5 space-y-3 font-sans text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Service</dt>
-                  <dd className="font-medium text-ink text-right">{booking.serviceLabel}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Pickup</dt>
-                  <dd className="font-medium text-ink text-right">
-                    {new Intl.DateTimeFormat("en-US", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                      timeZone: "America/Los_Angeles",
-                    }).format(new Date(booking.pickupAt))}{" "}
-                    PT
-                  </dd>
-                </div>
+              <dl className="mt-5 space-y-3 font-sans text-sm" data-testid="success-details">
+                {tourProduct ? (
+                  tourRows.map((row) => (
+                    <div key={row.label} className="flex justify-between gap-4">
+                      <dt className="text-muted shrink-0">{row.label}</dt>
+                      <dd className="font-medium text-ink text-right">{row.value}</dd>
+                    </div>
+                  ))
+                ) : (
+                  <>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted">Service</dt>
+                      <dd className="font-medium text-ink text-right">{booking.serviceLabel}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted">Pickup</dt>
+                      <dd className="font-medium text-ink text-right">
+                        {new Intl.DateTimeFormat("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "America/Los_Angeles",
+                        }).format(new Date(booking.pickupAt))}{" "}
+                        PT
+                      </dd>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between gap-4 pt-3 border-t border-border">
                   <dt className="font-semibold text-ink">Total paid</dt>
                   <dd className="font-display text-xl font-semibold text-ink">
@@ -141,12 +160,22 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
           <div className="mt-8 rounded-2xl border border-border bg-cream p-5 text-sm text-muted leading-relaxed space-y-2">
             <p>
               <span className="font-semibold text-ink">Need to cancel?</span> You can cancel for a
-              full refund up to <span className="font-semibold text-ink">24 hours before pickup</span>.
-              Use the "Manage your booking" link in your confirmation email, or contact us directly.
+              full refund up to{" "}
+              <span className="font-semibold text-ink">
+                {tenant.cancellationWindowHours} hours before {tourProduct ? "departure" : "pickup"}
+              </span>
+              . Use the &ldquo;Manage your booking&rdquo; link in your confirmation email, or contact
+              us directly.
             </p>
             <p>
-              <span className="font-semibold text-ink">Need to change your pickup time or address?</span>{" "}
-              Cancel and rebook, or call us and we'll adjust it for you.
+              <span className="font-semibold text-ink">
+                {tourProduct
+                  ? "Need to change your date or pickup location?"
+                  : "Need to change your pickup time or address?"}
+              </span>{" "}
+              {tourProduct
+                ? "Call or email us and we\u2019ll move it for you."
+                : "Cancel and rebook, or call us and we\u2019ll adjust it for you."}
             </p>
             <p>
               Questions? Email{" "}

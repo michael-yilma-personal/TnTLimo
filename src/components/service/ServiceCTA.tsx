@@ -3,9 +3,14 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { fadeUp, stagger, viewport } from "@/lib/motionVariants";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { tourBookingLinkProps, type TourProductCode } from "@/lib/siteBooking";
 
 type Props = {
+  /**
+   * The tour this page sells. The primary button books it. Leave it out for a
+   * generic "Book Now" that opens the tour picker.
+   */
+  product?: TourProductCode;
   headline?: string;
   subtext?: string;
   primaryCTA?: string;
@@ -14,12 +19,14 @@ type Props = {
 };
 
 export default function ServiceCTA({
+  product,
   headline = "Ready to Book Your Experience?",
   subtext = "Check availability for your preferred date and let us take care of the rest.",
   primaryCTA = "Book Now",
   secondaryCTA = "Ask a Question",
   trustPoints = ["5-Star on Google & TripAdvisor", "Based in Anaheim · Serving OC & LA", "Fast, Friendly Communication"],
 }: Props) {
+  const book = tourBookingLinkProps(product);
   return (
     <section id="book" className="relative py-24 overflow-hidden bg-charcoal" aria-label="Book this experience">
       <div className="absolute inset-0 hero-gradient opacity-80" aria-hidden="true" />
@@ -44,9 +51,9 @@ export default function ServiceCTA({
 
           <motion.div variants={fadeUp} className="mt-9 flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href={PEEK_BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={book.href}
+              target={book.target}
+              rel={book.rel}
               className="inline-flex items-center justify-center gap-2 px-9 py-4 bg-gold text-ink font-sans font-semibold text-base rounded-full transition-all duration-200 hover:bg-gold-dark cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-charcoal"
             >
               {primaryCTA}

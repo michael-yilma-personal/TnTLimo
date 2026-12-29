@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/lib/booking/db";
 import { bookings, type BookingStatus } from "@/lib/booking/schema";
@@ -21,8 +21,30 @@ const STATUS_FILTERS: Array<{ value: "all" | BookingStatus; label: string }> = [
   { value: "refund_failed", label: "Refund pending" },
 ];
 
+/**
+ * Tours (our own tour checkout, `product_code` set) and transportation share
+ * the bookings table. This filter splits them; it combines with the status
+ * filter above.
+ */
+type BookingType = "all" | "tours" | "transportation";
+
+const TYPE_FILTERS: Array<{ value: BookingType; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "tours", label: "Tours" },
+  { value: "transportation", label: "Transportation" },
+];
+
 interface PageProps {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; type?: string }>;
+}
+
+/** /admin/bookings URL for a combination of the two filters. */
+function listHref(status: "all" | BookingStatus, type: BookingType): string {
+  const params = new URLSearchParams();
+  if (status !== "all") params.set("status", status);
+  if (type !== "all") params.set("type", type);
+  const query = params.toString();
+  return query ? `/admin/bookings?${query}` : "/admin/bookings";
 }
 
 async function loadSummary(tenantSlug: string): Promise<Record<BookingStatus, number>> {
@@ -43,9 +65,15 @@ async function loadSummary(tenantSlug: string): Promise<Record<BookingStatus, nu
   return out;
 }
 
-async function loadBookings(tenantSlug: string, status: "all" | BookingStatus) {
+async function loadBookings(
+  tenantSlug: string,
+  status: "all" | BookingStatus,
+  type: BookingType
+) {
   const conditions = [eq(bookings.tenantId, tenantSlug)];
   if (status !== "all") conditions.push(eq(bookings.status, status));
+  if (type === "tours") conditions.push(isNotNull(bookings.productCode));
+  if (type === "transportation") conditions.push(isNull(bookings.productCode));
   return db
     .select()
     .from(bookings)
@@ -61,13 +89,14 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
   }
 
   const tenant = getTenant();
-  const { status } = await searchParams;
+  const { status, type } = await searchParams;
   const activeStatus =
     STATUS_FILTERS.find((f) => f.value === status)?.value ?? "all";
+  const activeType = TYPE_FILTERS.find((f) => f.value === type)?.value ?? "all";
 
   const [summary, rows] = await Promise.all([
     loadSummary(tenant.slug),
-    loadBookings(tenant.slug, activeStatus),
+    loadBookings(tenant.slug, activeStatus, activeType),
   ]);
 
   return (
@@ -90,11 +119,33 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
         />
       </section>
 
+      {/* Type filter: tours vs transportation */}
+      <nav className="flex flex-wrap gap-2" aria-label="Booking type filter">
+        {TYPE_FILTERS.map((filter) => {
+          const isActive = filter.value === activeType;
+          return (
+            <Link
+              key={filter.value}
+              href={listHref(activeStatus, filter.value)}
+              data-testid={`type-filter-${filter.value}`}
+              aria-current={isActive ? "page" : undefined}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                isActive
+                  ? "bg-amber-600 text-white border-amber-600"
+                  : "bg-white text-stone-700 border-stone-300 hover:border-stone-500"
+              }`}
+            >
+              {filter.label}
+            </Link>
+          );
+        })}
+      </nav>
+
       {/* Filter pills */}
       <nav className="flex flex-wrap gap-2" aria-label="Status filter">
         {STATUS_FILTERS.map((filter) => {
           const isActive = filter.value === activeStatus;
-          const href = filter.value === "all" ? "/admin/bookings" : `/admin/bookings?status=${filter.value}`;
+          const href = listHref(filter.value, activeType);
           return (
             <Link
               key={filter.value}
@@ -131,7 +182,8 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center text-stone-500">
-                    No bookings found{activeStatus !== "all" ? ` for status "${activeStatus}".` : "."}
+                    No {activeType === "all" ? "" : `${activeType} `}bookings found
+                    {activeStatus !== "all" ? ` for status "${activeStatus}".` : "."}
                   </td>
                 </tr>
               ) : (
@@ -170,6 +222,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
 
       <p className="text-xs text-stone-500">
         Showing the {Math.min(rows.length, 100)} most recent bookings
+        {activeType !== "all" ? ` (${activeType} only)` : ""}
         {activeStatus !== "all" ? ` with status "${activeStatus}"` : ""}. Tenant: <span className="font-mono">{tenant.slug}</span>.
       </p>
     </div>

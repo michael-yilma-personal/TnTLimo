@@ -5,6 +5,7 @@ import { bookings } from "@/lib/booking/schema";
 import { dispatchConfirmationEmail } from "@/lib/booking/email/dispatch";
 import { ensurePaymentIntent } from "@/lib/booking/stripeSync";
 import { isAdminRequestAuthenticated } from "@/lib/admin/auth";
+import { redeemPromo } from "@/lib/tours/promo";
 
 export const runtime = "nodejs";
 
@@ -51,6 +52,12 @@ export async function POST(
       return NextResponse.json({ error: "Update failed" }, { status: 500 });
     }
     current = updated;
+    // Tour bookings: a manual confirm is a redemption of the promo too.
+    if (updated.productCode && updated.promoCode) {
+      await redeemPromo(updated.promoCode).catch((err) =>
+        console.error(`[admin/confirm] promo redeem failed for ${updated.confirmationCode}:`, err)
+      );
+    }
   }
 
   // Stage 2: backfill the Stripe payment intent if the webhook hasn't already.

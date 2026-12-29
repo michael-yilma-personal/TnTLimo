@@ -1,5 +1,6 @@
+import Link from "next/link";
 import PromoCodeButton from "@/components/PromoCodeButton";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { IS_SITE_TOUR_CHECKOUT, tourBookingLinkProps } from "@/lib/siteBooking";
 import { SITE_PROMO } from "@/lib/sitePromo";
 
 /**
@@ -9,7 +10,10 @@ import { SITE_PROMO } from "@/lib/sitePromo";
  */
 export default function PromoBanner() {
   if (!SITE_PROMO.enabled) return null;
-  const { code, percentOff, tourName } = SITE_PROMO;
+  const { code, percentOff, tourName, productCodes } = SITE_PROMO;
+  // The promo is for one tour, so "Book now" goes straight to it (with the
+  // code already on the link when our own checkout is live).
+  const book = tourBookingLinkProps(productCodes[0]);
 
   return (
     <div data-promo-banner className="h-(--promo-h)">
@@ -20,18 +24,21 @@ export default function PromoBanner() {
         <p className="min-w-0 text-xs leading-tight lg:text-sm">
           <strong className="block font-bold lg:inline">Book Direct &amp; Save {percentOff}%</strong>{" "}
           <span className="lg:hidden">{tourName}</span>
-          <span className="hidden lg:inline">on our {tourName}. Use code at checkout:</span>
+          <span className="hidden lg:inline">
+            on our {tourName}.{" "}
+            {IS_SITE_TOUR_CHECKOUT ? "Code applied automatically at checkout:" : "Use code at checkout:"}
+          </span>
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <PromoCodeButton code={code} />
-          <a
-            href={PEEK_BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={book.href}
+            target={book.target}
+            rel={book.rel}
             className="max-[374px]:hidden whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-gold"
           >
             Book now
-          </a>
+          </Link>
         </div>
       </aside>
     </div>

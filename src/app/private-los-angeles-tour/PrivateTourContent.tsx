@@ -7,7 +7,9 @@ import { stagger, fadeUp, slideLeft, slideRight, viewport } from "@/lib/motionVa
 import { SITE_IMAGES } from "@/lib/siteImages";
 import { GROUP_OVER_12_CALL_TEXT, SITE_PRICING } from "@/lib/sitePricing";
 import { SITE_CONTACT } from "@/lib/siteContact";
-import { PEEK_BOOKING_URL } from "@/lib/siteBooking";
+import { TOUR_PRODUCTS, tourBookingLinkProps } from "@/lib/siteBooking";
+
+const book = tourBookingLinkProps(TOUR_PRODUCTS.privateTour);
 
 const whyPrivate = [
   {
@@ -179,9 +181,9 @@ export default function PrivateTourContent() {
                     .
                   </p>
                   <Link
-                    href={PEEK_BOOKING_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={book.href}
+                    target={book.target}
+                    rel={book.rel}
                     className="mt-2 block w-full text-center px-6 py-3 bg-ink text-white font-sans font-semibold text-sm rounded-full hover:bg-charcoal transition-colors cursor-pointer"
                   >
                     Book This Tour

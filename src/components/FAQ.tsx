@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { stagger, fadeUp, viewport } from "@/lib/motionVariants";
 import { SITE_CONTACT } from "@/lib/siteContact";
+import { IS_SITE_TOUR_CHECKOUT } from "@/lib/siteBooking";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqPageJsonLd } from "@/lib/seo/jsonLd";
 
@@ -35,7 +36,10 @@ const faqs = [
   },
   {
     question: "How do I book?",
-    answer: `Use Book Now anywhere on this site — it opens our secure checkout on Peek in a new tab. Prefer to talk first? Call us at ${SITE_CONTACT.phoneDisplay} or email ${SITE_CONTACT.email} — we're happy to answer questions before you book.`,
+    // Follows the tour checkout switch (NEXT_PUBLIC_TOUR_CHECKOUT).
+    answer: IS_SITE_TOUR_CHECKOUT
+      ? `Use Book Now anywhere on this site — pick your date, tell us where to pick you up, and pay securely by card right here. You'll get a confirmation email straight away. Prefer to talk first? Call us at ${SITE_CONTACT.phoneDisplay} or email ${SITE_CONTACT.email} — we're happy to answer questions before you book.`
+      : `Use Book Now anywhere on this site — it opens our secure checkout on Peek in a new tab. Prefer to talk first? Call us at ${SITE_CONTACT.phoneDisplay} or email ${SITE_CONTACT.email} — we're happy to answer questions before you book.`,
   },
   {
     question: "What is your cancellation policy?",
