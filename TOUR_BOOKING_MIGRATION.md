@@ -42,7 +42,7 @@ Put all of this in **`config/tours.json`**, loaded and validated with zod in `sr
 ### 2.1 Best of LA Tour (shared group tour)
 - Code: `best-of-la`. Site page: `/los-angeles-hollywood-tour-from-anaheim`.
 - Pricing: **per ticket**. Adult **$96**, Child (2–12) **$89**. Infants under 2: add an "Infant (under 2), free" ticket that counts toward seats. Record this in DECISIONS.md.
-- Departure: daily at **9:00 AM** (changed from 8:00 AM on 2026-12-28; see section 10, item 1).
+- Departure: daily at **8:00 AM** (confirmed 2027-01-01; see section 10, item 1).
 - Capacity: **24 guests** per departure, shared by all bookings.
 - Pickup: from a hotel in Anaheim, Buena Park or Fullerton. Pickup window text comes from `pickupWindowText` in config (see section 10, item 1).
 - Booking cutoff: **midnight the day before** (no same-day bookings online).
@@ -206,7 +206,7 @@ Under `/admin/tours`:
 
 ## 10. Open items (use these defaults, list them in SUMMARY.md)
 
-1. **Settled 2026-12-28: pickup 8:30–9:00 AM, tour begins 9:00 AM, per Peek's description.** The original note follows. **Best of LA pickup time conflicts across sources.** Peek's description says "pick up between 8:30 and 9 AM, tour begins at 9 AM", Peek's calendar slot is 8:00 AM, and the website says pickup "typically 7:45–8:00 AM". Store the departure as 8:00 AM, use `pickupWindowText: "Hotel pickup between 7:45 and 8:00 AM. We'll text you the exact time the evening before."` (matches the website), and flag it at the top of SUMMARY.md so Michael confirms with the owner before go-live.
+1. **Settled 2027-01-01: pickup and tour start at 8:00 AM** (replaces 8:30–9:00 AM pickup, 9:00 AM start, set 2026-12-28). The original note follows. **Best of LA pickup time conflicts across sources.** Peek's description says "pick up between 8:30 and 9 AM, tour begins at 9 AM", Peek's calendar slot is 8:00 AM, and the website says pickup "typically 7:45–8:00 AM". Store the departure as 8:00 AM, use `pickupWindowText: "Hotel pickup between 7:45 and 8:00 AM. We'll text you the exact time the evening before."` (matches the website), and flag it at the top of SUMMARY.md so Michael confirms with the owner before go-live.
 2. Infant (under 2) ticket: free, counts toward capacity.
 3. Shared vehicle rule: section 2.4 mirrors Peek's single "vehicle" resource. Changeable in config.
 4. Peek's per-booking fee disappears; Stripe's normal card fees apply. No booking fee is added to customers.

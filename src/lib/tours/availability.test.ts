@@ -71,51 +71,51 @@ describe("which bookings hold seats", () => {
 
 describe("capacity math (Best of LA, 24 seats)", () => {
   it("is empty with no bookings", () => {
-    const slot = slotAvailability(bestOfLa, DATE, "09:00", ctx());
+    const slot = slotAvailability(bestOfLa, DATE, "08:00", ctx());
     expect(slot).toMatchObject({ capacity: 24, seatsTaken: 0, seatsLeft: 24, available: true });
   });
 
   it("adds confirmed bookings and live holds, ignores everything else", () => {
     const rows = [
-      row("best-of-la", "09:00", 6),
-      row("best-of-la", "09:00", 4, { status: "pending", holdExpiresAt: minutes(20) }),
-      row("best-of-la", "09:00", 5, { status: "pending", holdExpiresAt: minutes(-5) }),
-      row("best-of-la", "09:00", 3, { status: "cancelled" }),
-      row("best-of-la", "09:00", 2, { status: "payment_failed" }),
-      row("best-of-la", "09:00", 9, { departureDate: "2027-01-21" }),
+      row("best-of-la", "08:00", 6),
+      row("best-of-la", "08:00", 4, { status: "pending", holdExpiresAt: minutes(20) }),
+      row("best-of-la", "08:00", 5, { status: "pending", holdExpiresAt: minutes(-5) }),
+      row("best-of-la", "08:00", 3, { status: "cancelled" }),
+      row("best-of-la", "08:00", 2, { status: "payment_failed" }),
+      row("best-of-la", "08:00", 9, { departureDate: "2027-01-21" }),
       row("universal-transport", "08:15", 7),
     ];
-    expect(seatsTaken(rows, "best-of-la", DATE, "09:00", NOW)).toBe(10);
-    expect(slotAvailability(bestOfLa, DATE, "09:00", ctx(rows)).seatsLeft).toBe(14);
+    expect(seatsTaken(rows, "best-of-la", DATE, "08:00", NOW)).toBe(10);
+    expect(slotAvailability(bestOfLa, DATE, "08:00", ctx(rows)).seatsLeft).toBe(14);
   });
 
   it("an expired hold gives its seats back without anyone touching the row", () => {
-    const hold = row("best-of-la", "09:00", 24, {
+    const hold = row("best-of-la", "08:00", 24, {
       status: "pending",
       holdExpiresAt: minutes(30),
     });
-    expect(slotAvailability(bestOfLa, DATE, "09:00", ctx([hold])).available).toBe(false);
+    expect(slotAvailability(bestOfLa, DATE, "08:00", ctx([hold])).available).toBe(false);
     const later = ctx([hold], [], { now: minutes(31) });
-    expect(slotAvailability(bestOfLa, DATE, "09:00", later)).toMatchObject({
+    expect(slotAvailability(bestOfLa, DATE, "08:00", later)).toMatchObject({
       seatsLeft: 24,
       available: true,
     });
   });
 
   it("sells out at exactly 24 and refuses a booking larger than what's left", () => {
-    const rows = [row("best-of-la", "09:00", 21)];
-    expect(canBook(bestOfLa, DATE, "09:00", 3, ctx(rows)).ok).toBe(true);
-    const tooMany = canBook(bestOfLa, DATE, "09:00", 4, ctx(rows));
+    const rows = [row("best-of-la", "08:00", 21)];
+    expect(canBook(bestOfLa, DATE, "08:00", 3, ctx(rows)).ok).toBe(true);
+    const tooMany = canBook(bestOfLa, DATE, "08:00", 4, ctx(rows));
     expect(tooMany.ok).toBe(false);
     if (!tooMany.ok) expect(tooMany.message).toContain("Only 3 seats are left");
 
-    const full = slotAvailability(bestOfLa, DATE, "09:00", ctx([row("best-of-la", "09:00", 24)]));
+    const full = slotAvailability(bestOfLa, DATE, "08:00", ctx([row("best-of-la", "08:00", 24)]));
     expect(full).toMatchObject({ seatsLeft: 0, available: false, reason: "sold-out" });
   });
 
   it("is not affected by the shared vehicle", () => {
     const rows = [row("private-tour", "08:00", 4), row("universal-transport", "08:15", 14)];
-    expect(slotAvailability(bestOfLa, DATE, "09:00", ctx(rows)).seatsLeft).toBe(24);
+    expect(slotAvailability(bestOfLa, DATE, "08:00", ctx(rows)).seatsLeft).toBe(24);
   });
 });
 
@@ -149,15 +149,15 @@ describe("operator overrides", () => {
   });
 
   it("a capacity override replaces the configured capacity", () => {
-    const rows = [row("best-of-la", "09:00", 10)];
+    const rows = [row("best-of-la", "08:00", 10)];
     const smaller = slotAvailability(
       bestOfLa,
       DATE,
-      "09:00",
+      "08:00",
       ctx(rows, [override({ capacity: 12 })])
     );
     expect(smaller).toMatchObject({ capacity: 12, seatsLeft: 2 });
-    const bigger = slotAvailability(bestOfLa, DATE, "09:00", ctx(rows, [override({ capacity: 30 })]));
+    const bigger = slotAvailability(bestOfLa, DATE, "08:00", ctx(rows, [override({ capacity: 30 })]));
     expect(bigger.seatsLeft).toBe(20);
   });
 
@@ -165,8 +165,8 @@ describe("operator overrides", () => {
     const slot = slotAvailability(
       bestOfLa,
       DATE,
-      "09:00",
-      ctx([], [override({ capacity: 10 }), override({ time: "09:00", capacity: 16 })])
+      "08:00",
+      ctx([], [override({ capacity: 10 }), override({ time: "08:00", capacity: 16 })])
     );
     expect(slot.capacity).toBe(16);
   });
@@ -175,8 +175,8 @@ describe("operator overrides", () => {
     const slot = slotAvailability(
       bestOfLa,
       DATE,
-      "09:00",
-      ctx([row("best-of-la", "09:00", 10)], [override({ capacity: 6 })])
+      "08:00",
+      ctx([row("best-of-la", "08:00", 10)], [override({ capacity: 6 })])
     );
     expect(slot).toMatchObject({ seatsLeft: 0, available: false, reason: "sold-out" });
   });
@@ -185,7 +185,7 @@ describe("operator overrides", () => {
     const slot = slotAvailability(
       bestOfLa,
       DATE,
-      "09:00",
+      "08:00",
       ctx(
         [],
         [
@@ -202,7 +202,7 @@ describe("operator overrides", () => {
     const slot = slotAvailability(
       getTourProduct("best-of-la", config)!,
       DATE,
-      "09:00",
+      "08:00",
       ctx([], [], { config })
     );
     expect(slot.reason).toBe("closed");
@@ -247,23 +247,23 @@ describe("booking cutoff: midnight Pacific the day before", () => {
   });
 
   it("availability reports the cutoff and the end of the booking window", () => {
-    expect(slotAvailability(bestOfLa, "2027-01-10", "09:00", ctx()).reason).toBe("cutoff");
-    expect(slotAvailability(bestOfLa, "2027-01-11", "09:00", ctx()).available).toBe(true);
+    expect(slotAvailability(bestOfLa, "2027-01-10", "08:00", ctx()).reason).toBe("cutoff");
+    expect(slotAvailability(bestOfLa, "2027-01-11", "08:00", ctx()).available).toBe(true);
     expect(lastBookableDate(NOW, LA, TOURS_CONFIG)).toBe("2027-04-10");
-    expect(slotAvailability(bestOfLa, "2027-04-10", "09:00", ctx()).available).toBe(true);
-    expect(slotAvailability(bestOfLa, "2027-04-11", "09:00", ctx()).reason).toBe("beyond-window");
+    expect(slotAvailability(bestOfLa, "2027-04-10", "08:00", ctx()).available).toBe(true);
+    expect(slotAvailability(bestOfLa, "2027-04-11", "08:00", ctx()).reason).toBe("beyond-window");
   });
 
   it("the operator can book today and beyond the window, but not past capacity", () => {
     const admin = { ignoreBookingWindow: true };
-    expect(slotAvailability(bestOfLa, "2027-01-10", "09:00", ctx([], [], admin)).available).toBe(
+    expect(slotAvailability(bestOfLa, "2027-01-10", "08:00", ctx([], [], admin)).available).toBe(
       true
     );
-    expect(slotAvailability(bestOfLa, "2027-09-01", "09:00", ctx([], [], admin)).available).toBe(
+    expect(slotAvailability(bestOfLa, "2027-09-01", "08:00", ctx([], [], admin)).available).toBe(
       true
     );
-    const full = [row("best-of-la", "09:00", 24)];
-    expect(canBook(bestOfLa, DATE, "09:00", 1, ctx(full, [], admin)).ok).toBe(false);
+    const full = [row("best-of-la", "08:00", 24)];
+    expect(canBook(bestOfLa, DATE, "08:00", 1, ctx(full, [], admin)).ok).toBe(false);
   });
 });
 
@@ -359,7 +359,7 @@ describe("shared vehicle: one sprinter does a Private Tour OR the Universal run"
     expect(count([])).toBe(0);
     expect(count([row("universal-transport", "08:15", 3), row("universal-transport", "08:15", 5)])).toBe(1);
     expect(count([row("private-tour", "08:00", 3)])).toBe(1);
-    expect(count([row("best-of-la", "09:00", 20)])).toBe(0);
+    expect(count([row("best-of-la", "08:00", 20)])).toBe(0);
   });
 });
 

@@ -40,7 +40,7 @@ describe("operator screen helpers", () => {
 
   it("explains a slot's state", () => {
     const slot: AdminSlot = {
-      time: "09:00",
+      time: "08:00",
       endTime: "18:00",
       capacity: 24,
       seatsTaken: 21,

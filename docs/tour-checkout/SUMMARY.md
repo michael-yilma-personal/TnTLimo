@@ -1,6 +1,6 @@
 # Tour checkout: summary
 
-> **Best of LA pickup time: settled 2026-12-28.** Follows Peek's description: **hotel pickup between 8:30 and 9:00 AM, tour begins at 9:00 AM**. The booking page, emails and website pages all say this. To change it later, edit `times` and `pickupWindowText` in `config/tours.json`, and the wording on the tour page and home page.
+> **Best of LA pickup time: updated 2027-01-01.** **Pickup and tour start at 8:00 AM** (replaces the 8:30–9:00 AM pickup set on 2026-12-28). The booking page, emails and website pages all say this. To change it later, edit `times` and `pickupWindowText` in `config/tours.json`, and the wording on the tour page and home page.
 
 > **One thing was not done: the database change has not been applied to any Neon database.** `.env.local` points at production, so it was left alone. Details in [BLOCKERS.md](BLOCKERS.md); the step is in [CUTOVER.md](CUTOVER.md).
 

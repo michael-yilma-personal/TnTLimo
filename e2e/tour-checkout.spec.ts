@@ -113,7 +113,7 @@ test("Best of LA with DIRECT10 and the 4242 card: confirmed, seats reduced, emai
   const customer = emails.find((e) => e.file.includes("customer"));
   expect(customer, "customer confirmation email in the outbox").toBeTruthy();
   expect(customer!.html).toContain(`to: ${email}`);
-  expect(customer!.html).toContain("Hotel pickup between 8:30 and 9:00 AM");
+  expect(customer!.html).toContain("Hotel pickup starts at 8:00 AM");
   expect(customer!.html).toContain("2 adults, 1 child");
   expect(customer!.html).toContain("DIRECT10");
   expect(customer!.html).toContain("$252.90");
@@ -343,7 +343,7 @@ test("admin: enter a booking by hand, check the guest in, move it to another dat
 
   // Manifest for that day.
   await page.goto(`/admin/tours?date=${DATE_ADMIN}`);
-  await expect(page.getByTestId("seats-best-of-la-09:00")).toContainText("4 / 24");
+  await expect(page.getByTestId("seats-best-of-la-08:00")).toContainText("4 / 24");
   const card = page.getByTestId(`booking-${code}`);
   await expect(card).toContainText("Peek Import");
   await expect(card).toContainText("2 adults, 2 children");
@@ -372,7 +372,7 @@ test("admin: enter a booking by hand, check the guest in, move it to another dat
   expect((await availability(request, "best-of-la", DATE_MOVED)).seatsLeft).toBe(20);
   await page.goto(`/admin/tours?date=${DATE_MOVED}`);
   await expect(page.getByTestId(`booking-${code}`)).toBeVisible();
-  await expect(page.getByTestId("seats-best-of-la-09:00")).toContainText("4 / 24");
+  await expect(page.getByTestId("seats-best-of-la-08:00")).toContainText("4 / 24");
 
   // The customer was emailed the new details.
   const moved = outboxFor(code).find((e) => e.html.includes("has been moved"));
@@ -387,7 +387,7 @@ test("admin: closing a date takes it off sale; a full date refuses a manual book
 
   // Close Best of LA on DATE_ADMIN from the calendar.
   await page.goto("/admin/tours/calendar");
-  const rowId = `cal-best-of-la-${DATE_ADMIN}-09:00`;
+  const rowId = `cal-best-of-la-${DATE_ADMIN}-08:00`;
   const toggle = page.getByTestId(rowId).getByTestId("toggle-closed");
   await toggle.click();
   await expect(toggle).toHaveText("Reopen");
@@ -409,7 +409,7 @@ test("admin: closing a date takes it off sale; a full date refuses a manual book
   const body = {
     productCode: "best-of-la",
     date: DATE_ADMIN,
-    time: "09:00",
+    time: "08:00",
     tickets: { adult: 5 },
     pickup: { address: "Anaheim Majestic Garden Hotel" },
     customer: { firstName: "Phone", lastName: "Caller", email: "", phone: "7145550123" },

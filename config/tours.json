@@ -26,14 +26,14 @@
           { "id": "infant", "label": "Infant", "note": "Under 2, free (needs a seat)", "priceCents": 0 }
         ]
       },
-      "times": [{ "start": "09:00", "end": "18:00" }],
+      "times": [{ "start": "08:00", "end": "18:00" }],
       "capacity": 24,
       "exclusive": false,
       "resource": null,
       "maxGuestsPerBooking": 24,
       "askDropoff": false,
       "pickupLabel": "Pickup hotel",
-      "pickupWindowText": "Hotel pickup between 8:30 and 9:00 AM. We'll text you the exact time the evening before.",
+      "pickupWindowText": "Hotel pickup starts at 8:00 AM. We'll text you the exact time the evening before.",
       "returnInfoText": "Back in Anaheim around 5:30–6:00 PM.",
       "whatToKnow": [
         "Wear comfortable walking shoes and bring a light jacket.",

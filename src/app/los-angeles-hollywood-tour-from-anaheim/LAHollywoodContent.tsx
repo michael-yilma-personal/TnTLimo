@@ -46,7 +46,7 @@ const stops = [
 ];
 
 const included = [
-  { icon: "📍", label: "Hotel pickup from Anaheim area (typically 8:30–9:00 AM)" },
+  { icon: "📍", label: "Hotel pickup from Anaheim area (starts at 8:00 AM)" },
   { icon: "🎤", label: "Expert local guide throughout" },
   { icon: "🚐", label: "Comfortable air-conditioned vehicle" },
   { icon: "🏙️", label: "Downtown LA pass-by — Disney Concert Hall, Music Center, Crypto.com Arena area" },

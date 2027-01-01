@@ -39,7 +39,7 @@ Pick any date next week. Leave 2 adults, add 1 child. Type a hotel, your name, e
 ### 3. See it on the guest list and check the guest in
 Go to `/admin/tours` on beta and sign in. Choose the date you booked.
 
-**You should see:** "Best of LA Tour · 9:00 AM" showing **3 / 24** seats used, and your booking with name, phone (tap-to-call), hotel and amount paid. Tap **Check in**: the button turns to "✓ Checked in" and the header says "3 of 3 checked in".
+**You should see:** "Best of LA Tour · 8:00 AM" showing **3 / 24** seats used, and your booking with name, phone (tap-to-call), hotel and amount paid. Tap **Check in**: the button turns to "✓ Checked in" and the header says "3 of 3 checked in".
 
 ### 4. A private tour takes the vehicle for the day
 Back on the public site, open `/tours/book`, choose **Private Los Angeles Tour**. Pick a different date, the 9:00 AM start, 5 guests. Pay with the test card.
