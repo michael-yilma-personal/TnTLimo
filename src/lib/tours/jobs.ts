@@ -1,5 +1,6 @@
 import { and, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import { db } from "@/lib/booking/db";
+import { loadRides } from "@/lib/booking/rides";
 import { bookings, tourJobRuns, type Booking } from "@/lib/booking/schema";
 import { getTenant } from "@/lib/tenant";
 import { sendTourManifest, sendTourReminder, sendTourReviewRequest } from "./email";
@@ -121,7 +122,7 @@ export async function runReviewJob(now: Date = new Date()): Promise<JobResult> {
   return { job: "reviews", date: today, sent, failed, skipped: false };
 }
 
-/** Tomorrow's guest list, emailed to the operator. Once per day. */
+/** Tomorrow's tour guest list and transportation rides, emailed to the operator. Once per day. */
 export async function runManifestJob(now: Date = new Date()): Promise<JobResult> {
   const tenant = getTenant();
   const tomorrow = addDays(todayInZone(now, tenant.timezone), 1);
@@ -143,8 +144,11 @@ export async function runManifestJob(now: Date = new Date()): Promise<JobResult>
   }
 
   try {
-    const departures = await loadManifest(tomorrow, now);
-    await sendTourManifest(tomorrow, departures);
+    const [departures, rides] = await Promise.all([
+      loadManifest(tomorrow, now),
+      loadRides(tomorrow),
+    ]);
+    await sendTourManifest(tomorrow, departures, rides);
     return { job: "manifest", date: tomorrow, sent: 1, failed: 0, skipped: false };
   } catch (err) {
     // Release the claim so the next trigger retries.

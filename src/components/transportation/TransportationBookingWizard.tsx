@@ -1326,8 +1326,8 @@ export default function TransportationBookingWizard() {
 
     // Standard flow: persist booking + redirect to Stripe Checkout.
     try {
-      const pickupAtIso = computePickupIso();
-      if (!pickupAtIso) {
+      // The server turns this into the stored pickup time, read as LA time.
+      if (!state.pickupDateTime && !state.flightTime) {
         setError("Pickup date/time is missing.");
         scrollToTop();
         setSubmitStatus("error");
@@ -1343,7 +1343,6 @@ export default function TransportationBookingWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           service: state.service,
-          pickupAtIso,
           customer: {
             firstName: state.firstName,
             lastName: state.lastName,
@@ -1435,13 +1434,6 @@ export default function TransportationBookingWizard() {
    * customers booking from outside California should pick the LA-local pickup
    * time directly (the form copy reminds them).
    */
-  function computePickupIso(): string | null {
-    const local = state.pickupDateTime || state.flightTime;
-    if (!local) return null;
-    const date = new Date(local);
-    return Number.isNaN(date.getTime()) ? null : date.toISOString();
-  }
-
   /* ── Sub-renders ──────────────────────────────────────── */
 
   const ProgressBar = (

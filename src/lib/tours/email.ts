@@ -6,6 +6,7 @@ import {
   renderTourReviewRequestEmail,
 } from "@/lib/booking/email/templates/tourNotices";
 import { renderTourManifestEmail } from "@/lib/booking/email/templates/tourManifest";
+import type { Ride } from "@/lib/booking/rides";
 import { getTenant } from "@/lib/tenant";
 import type { ManifestDeparture } from "./manifest";
 
@@ -73,9 +74,13 @@ export async function sendTourMoved(
   });
 }
 
-export async function sendTourManifest(date: string, departures: ManifestDeparture[]): Promise<void> {
+export async function sendTourManifest(
+  date: string,
+  departures: ManifestDeparture[],
+  rides: Ride[]
+): Promise<void> {
   const tenant = getTenant();
-  const { subject, html } = renderTourManifestEmail({ tenant, date, departures });
+  const { subject, html } = renderTourManifestEmail({ tenant, date, departures, rides });
   await sendOne({
     from: tenant.fromEmail,
     to: tenant.supportEmail,

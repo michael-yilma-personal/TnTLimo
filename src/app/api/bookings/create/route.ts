@@ -11,13 +11,13 @@ import {
   type BookableServiceCode,
   type PricingInput,
 } from "@/lib/booking/pricing";
+import { pickupAtFromPayload } from "@/lib/booking/rides";
 import { getTenant } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 
 interface CreateBookingPayload {
   service: BookableServiceCode;
-  pickupAtIso: string;
   customer: {
     firstName: string;
     lastName: string;
@@ -85,16 +85,13 @@ async function handleCreate(request: Request, diagnosticId: string) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { service, pickupAtIso, customer, payload } = body;
+  const { service, customer, payload } = body;
   const reject = (error: string, status: number) => {
     console.warn(`[bookings/create ${diagnosticId}] rejected: ${error}`);
     return NextResponse.json({ error, diagnosticId }, { status });
   };
 
   if (!isBookableService(service)) return reject("Unknown service", 400);
-  if (!pickupAtIso || Number.isNaN(Date.parse(pickupAtIso))) {
-    return reject("Pickup time is required", 400);
-  }
   if (!customer?.firstName || !customer.lastName) {
     return reject("Customer name is required", 400);
   }
@@ -107,6 +104,10 @@ async function handleCreate(request: Request, diagnosticId: string) {
   if (!payload || typeof payload !== "object") {
     return reject("Booking payload is required", 400);
   }
+  // Worked out here, not in the browser: the browser would read the time in
+  // the customer's own timezone instead of ours.
+  const pickupAt = pickupAtFromPayload(service, payload, getTenant().timezone);
+  if (!pickupAt) return reject("Pickup time is required", 400);
 
   /* ── AUTHORITATIVE SERVER-SIDE PRICE ───────────────────────────────────
    *
@@ -179,7 +180,7 @@ async function handleCreate(request: Request, diagnosticId: string) {
       customerFirstName: customer.firstName.trim(),
       customerLastName: customer.lastName.trim(),
       customerPhone: customer.phone.trim(),
-      pickupAt: new Date(pickupAtIso),
+      pickupAt,
       subtotalCents: priced.subtotalCents,
       gratuityCents: priced.gratuityCents,
       totalCents: priced.totalCents,
